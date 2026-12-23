@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "56"
+ASSET_V = "58"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -513,6 +513,8 @@ def content_rows(s):
     rows = []
     picture = 0
     for heading, body in s["sections"]:
+        if re.search(r"wsp[oó]łprac|krok po kroku", heading, re.I):
+            continue
         lead, visible, rest = split_body(body)
         text = f"<h2>{esc(heading)}</h2>{lead}{visible}{more_block(rest)}"
         if "<table" in visible or visible.count("<li") > 4:
@@ -541,15 +543,11 @@ def statement(text):
 def build_service(s):
     path = f"/{s['slug']}/"
     cr = [("Strona główna", "/"), ("Usługi", "/uslugi/"), (s["nav"], path)]
-    steps = ""
-    if s.get("steps"):
-        steps = f'<section class="section section-dark"><div class="wrap">{steps_section(STEP_SETS[s["steps"]]).replace("steps", "steps steps-row", 1)}</div></section>'
     related = "".join(service_tile(SVC[x]) for x in s["related"])
     main = (
         page_hero(s["h1"], "uslugi/" + s["slug"], cta=True)
         + statement(s["lead"])
         + f'<div class="section section-alt"><div class="wrap rows">{content_rows(s)}</div></div>'
-        + steps
         + f'<div class="section"><div class="wrap faq-wrap">{faq_section(s["faq"])}</div></div>'
         + '<section class="section section-alt"><div class="wrap"><h2>Powiązane usługi</h2>'
         + f'<div class="svc-grid">{related}</div><p class="disclaimer">{DISCLAIMER}</p></div></section>'
@@ -633,11 +631,6 @@ def about_page():
         + "</div></article></div></div>"
         + f'<section class="section section-dark"><div class="wrap"><h2>Prawnicy</h2><ul class="persons">{team}</ul></div></section>'
         + f'<section class="section"><div class="wrap"><h2>Biuro kancelarii</h2><ul class="persons persons-light persons-center">{staff}</ul></div></section>'
-        + '<section class="section section-alt"><div class="wrap"><h2>Jak pracujemy?</h2><ol class="steps steps-row">'
-        + "<li><h3>Konsultacja</h3><p>Poznajemy sprawę i cele.</p></li>"
-        + "<li><h3>Analiza</h3><p>Sprawdzamy dokumenty i stan prawny.</p></li>"
-        + "<li><h3>Kierunek działań</h3><p>Omawiamy możliwe drogi i skutki.</p></li>"
-        + "<li><h3>Prowadzenie sprawy</h3><p>Sąd, mediacja lub negocjacje.</p></li></ol></div></section>"
         + '<section class="section"><div class="wrap"><h2>Osoby współpracujące</h2>'
         + f'<ul class="points">{collab}</ul>'
         + '<h2>Dane kancelarii</h2><dl class="firm-data">'
