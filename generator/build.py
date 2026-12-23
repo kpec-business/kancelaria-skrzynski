@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "35"
+ASSET_V = "45"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -116,7 +116,7 @@ def header_html():
         '<header class="site-header"><div class="wrap bar">'
         '<a class="brand" href="/" aria-label="Kancelaria Adwokacka Aleksander Skrzyński, strona główna">'
         '<span class="brand-text"><span class="brand-top">Kancelaria Adwokacka</span><span class="brand-name">Aleksander Skrzyński</span></span></a>'
-        '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav"><span class="nav-toggle-label">Menu</span></button>'
+        '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav"><span class="burger" aria-hidden="true"><span></span></span><span class="nav-toggle-label">Menu</span></button>'
         f"{nav_html()}"
         "</div></header>"
     )
@@ -403,8 +403,8 @@ def head_html(page):
         '<link rel="icon" href="/assets/img/favicon-16.png" type="image/png" sizes="16x16">',
         '<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">',
         '<link rel="manifest" href="/site.webmanifest">',
-        f'<link rel="preload" href="/assets/fonts/lato-400.woff2?v={ASSET_V}" as="font" type="font/woff2" crossorigin>',
-        f'<link rel="preload" href="/assets/fonts/lato-700.woff2?v={ASSET_V}" as="font" type="font/woff2" crossorigin>',
+        f'<link rel="preload" href="/assets/fonts/manrope-400.woff2?v={ASSET_V}" as="font" type="font/woff2" crossorigin>',
+        f'<link rel="preload" href="/assets/fonts/manrope-800.woff2?v={ASSET_V}" as="font" type="font/woff2" crossorigin>',
         f'<link rel="stylesheet" href="/assets/css/style.css?v={ASSET_V}">',
         '<script type="application/ld+json">' + json.dumps(page_graph(page), ensure_ascii=False, separators=(",", ":")) + "</script>",
     ]
@@ -491,6 +491,17 @@ def photo(name, width, height, cls, eager=False):
     return f'<span class="{cls}"></span>'
 
 
+def person_slug(name):
+    return name.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz")).replace(" ", "-")
+
+
+def person_card(name, role):
+    html = photo("osoby/" + person_slug(name), 600, 750, "person-img")
+    if html.startswith("<span"):
+        html = f'<img class="person-img" src="/assets/img/osoby/sylwetka.svg?v={ASSET_V}" alt="" width="600" height="750" loading="lazy" decoding="async">'
+    return f'<li>{html}<span class="person-name">{esc(name)}</span><span class="person-role">{esc(role)}</span></li>'
+
+
 def service_tile(s):
     return (
         f'<a class="svc" href="/{s["slug"]}/">{photo("uslugi/" + s["slug"], 800, 600, "svc-img")}'
@@ -514,12 +525,8 @@ def services_index():
 def about_page():
     path = "/o-kancelarii/"
     cr = [("Strona główna", "/"), ("O kancelarii", path)]
-    team = "".join(
-        f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r, _, _ in TEAM
-    )
-    staff = "".join(
-        f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r in OFFICE_STAFF
-    )
+    team = "".join(person_card(n, r) for n, r, _, _ in TEAM)
+    staff = "".join(person_card(n, r) for n, r in OFFICE_STAFF)
     collab = "".join(
         f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r in COLLAB
     )
@@ -534,8 +541,8 @@ def about_page():
         + f"Jest wpisany na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w Opolu pod numerem {esc(FIRM['wpis'])}.</p>"
         + "<p>Sprawy frankowe prowadzimy od 2021 roku. Poza nimi zajmujemy się m.in. kredytami z WIBOR-em, służebnością przesyłu, obrotem nieruchomościami, prawem spółek, "
         + 'umowami o roboty budowlane i finansami samorządów. <a href="/uslugi/">Zobacz pełną listę usług</a>.</p></section>'
-        + f'<section><h2>Prawnicy</h2><ul class="people">{team}</ul></section>'
-        + f'<section><h2>Biuro kancelarii</h2><ul class="people">{staff}</ul></section>'
+        + f'<section><h2>Prawnicy</h2><ul class="persons persons-light">{team}</ul></section>'
+        + f'<section><h2>Biuro kancelarii</h2><ul class="persons persons-light">{staff}</ul></section>'
         + f'<section><h2>Osoby współpracujące</h2><p>Analizy finansowe, rachunkowe i podatkowe wykonują specjaliści współpracujący z kancelarią.</p><ul class="people">{collab}</ul></section>'
         + "<section><h2>Jak pracujemy?</h2>"
         + "<p>Sprawę zaczynamy od wstępnej konsultacji i analizy dokumentów. Następnie przedstawiamy możliwe kierunki działań i ich skutki, a decyzje podejmujemy w porozumieniu z klientem. "
@@ -608,16 +615,12 @@ def home_page():
         f'<div class="svc-grid">{tiles}</div>'
         '</div></section>'
     )
-    people = "".join(
-        f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r, _, _ in TEAM
-    )
+    people = "".join(person_card(n, r) for n, r, _, _ in TEAM)
     about = (
-        '<section class="section section-dark"><div class="wrap about">'
-        f'{photo("zespol", 1000, 750, "about-img")}'
-        "<div><h2>Kto poprowadzi sprawę</h2>"
-        f'<ul class="team">{people}</ul>'
-        "<p>Przy analizach finansowych i rachunkowych pracują z nami specjaliści współpracujący. Sprawy frankowe prowadzimy od 2021 roku.</p>"
-        '<p><a href="/o-kancelarii/">Poznaj cały zespół</a></p></div></div></section>'
+        '<section class="section section-dark"><div class="wrap"><h2>Kto poprowadzi sprawę</h2>'
+        f'<ul class="persons">{people}</ul>'
+        '<p class="persons-note">Przy analizach finansowych i rachunkowych pracują z nami specjaliści współpracujący. Sprawy frankowe prowadzimy od 2021 roku.</p>'
+        '<p><a href="/o-kancelarii/">Poznaj cały zespół</a></p></div></section>'
     )
     prepare = (
         '<section class="section section-alt"><div class="wrap"><h2>Co przygotować na pierwszą rozmowę</h2>'

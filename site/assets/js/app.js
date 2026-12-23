@@ -224,7 +224,7 @@
 
 (function () {
   if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .case, .prepare li, .team li, .faq .acc, .form-wrap > *, .people li, .prose > section");
+  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .case, .prepare li, .persons li, .faq .acc, .form-wrap > *, .people li, .prose > section");
   if (!items.length) return;
   var io = new IntersectionObserver(function (entries) {
     var order = 0;
