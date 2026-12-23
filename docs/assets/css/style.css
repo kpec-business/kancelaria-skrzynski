@@ -490,13 +490,6 @@ html.fx .fx-form:focus-within { opacity: 1; transform: none; }
 .team-scene h2 { text-align: center; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
 .team-scene .person-img { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); }
 .team-more { margin: var(--s3) 0 0; text-align: center; }
-html.fx-pin .team-scene { height: 340vh; padding: 0; }
-html.fx-pin .team-pin { position: sticky; top: 5rem; height: calc(100vh - 5rem); display: flex; align-items: center; }
-html.fx-pin .team-scene h2 { margin: 0 0 var(--s2); }
-html.fx-pin .team-scene .persons { margin: 0; }
-html.fx-pin .team-scene .person-img { height: min(48vh, 30rem); aspect-ratio: auto; object-position: top; }
-html.fx-pin .team-more { margin-top: var(--s2); opacity: var(--p, 0); transform: scale(calc(0.5 + var(--p, 0) * 0.5)); }
-html.fx-pin .team-more:focus-within { opacity: 1; transform: none; }
 
 .faq-wrap { max-width: 58rem; }
 .faq-wrap h2 { text-align: center; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem); margin-bottom: var(--s4); }
@@ -511,7 +504,6 @@ html.fx-pin .team-more:focus-within { opacity: 1; transform: none; }
 .form-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); font-size: 1.15rem; font-weight: 700; }
 #formularz .form-contact a, .form-contact span { color: var(--navy); overflow-wrap: anywhere; }
 .section-dark .team-more .btn { color: var(--navy); }
-@media (max-width: 40rem) { .team-scene .persons { grid-template-columns: 1fr; max-width: 19rem; margin-left: auto; margin-right: auto; gap: var(--s4); } }
 
 .office p { margin-bottom: var(--s2); }
 .map-box { display: flex; align-items: center; justify-content: center; height: 20rem; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
@@ -519,3 +511,22 @@ html.fx-pin .team-more:focus-within { opacity: 1; transform: none; }
 .firm-data { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); }
 .firm-data dt { font-size: 0.85rem; color: var(--muted); }
 .firm-data dd { margin: 0; font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+
+@media (max-width: 40rem) { .team-scene .persons { grid-template-columns: 1fr; max-width: 19rem; margin-left: auto; margin-right: auto; gap: var(--s4); } }
+html.fx-pin .team-scene { height: 340vh; padding: 0; }
+html.fx-pin .team-pin { position: sticky; top: 5rem; height: calc(100vh - 5rem); height: calc(100svh - 5rem); display: flex; align-items: center; overflow: hidden; }
+html.fx-pin .team-scene h2 { margin: 0 0 var(--s2); }
+html.fx-pin .team-scene .persons { margin-top: 0; margin-bottom: 0; }
+html.fx-pin .team-scene .person-img { height: min(48vh, 30rem); aspect-ratio: auto; object-position: top; }
+html.fx-pin .team-more { margin-top: var(--s2); opacity: var(--p, 0); transform: scale(calc(0.5 + var(--p, 0) * 0.5)); }
+html.fx-pin .team-more:focus-within { opacity: 1; transform: none; }
+html.fx-one .team-scene .persons { grid-template-columns: 1fr; width: 100%; max-width: 19rem; }
+html.fx-one .team-scene .persons li { grid-area: 1 / 1; }
+html.fx-one .team-scene .person-img { height: min(46vh, 24rem); }
+html.fx-one .team-scene .fx-person { transform: perspective(900px) translateZ(calc((1 - var(--p, 0)) * -300px)) rotateY(calc((1 - var(--p, 0)) * var(--d, -1) * -100deg)); }
+@media (max-width: 62rem) { html.fx-pin .team-pin { height: calc(100vh - 10rem); height: calc(100svh - 10rem); } }
+
+.mbar .btn { min-width: 0; padding-left: 0.5rem; padding-right: 0.5rem; white-space: nowrap; }
+@media (max-width: 26rem) { .mbar .btn { font-size: 0.95rem; } }
+html.fx-pin .team-scene .person-img { height: auto; aspect-ratio: 4 / 5; max-height: min(52vh, 30rem); }
+html.fx-one .team-scene .person-img { max-height: min(46vh, 24rem); }

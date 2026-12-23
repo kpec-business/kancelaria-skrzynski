@@ -263,7 +263,8 @@
   });
   var hero = document.querySelector(".hero");
   var scene = document.querySelector(".team-scene");
-  var wide = window.matchMedia("(min-width: 62.01rem) and (min-height: 38rem)");
+  var wide = window.matchMedia("(min-width: 48rem)");
+  var tall = window.matchMedia("(min-height: 30rem)");
   var queued = false;
 
   function clamp(n) {
@@ -291,8 +292,10 @@
     queued = false;
     var y = window.scrollY;
     var vh = window.innerHeight;
-    var pinned = scene && wide.matches;
+    var pinned = scene && tall.matches;
+    var single = pinned && !wide.matches;
     doc.classList.toggle("fx-pin", !!pinned);
+    doc.classList.toggle("fx-one", !!single);
     if (hero) hero.style.setProperty("--h", clamp(y / hero.offsetHeight).toFixed(4));
     items.forEach(function (el) {
       if (pinned && scene.contains(el)) return;
@@ -302,8 +305,17 @@
     if (pinned) {
       var start = topOf(scene) - vh * 0.5;
       var t = clamp((y - start) / (scene.offsetHeight - vh * 0.5));
-      scene.querySelectorAll(".persons li").forEach(function (el, i) {
-        set(el, clamp((t - 0.08 - i * 0.22) / 0.22));
+      var people = scene.querySelectorAll(".persons li");
+      people.forEach(function (el, i) {
+        if (!single) {
+          el.style.removeProperty("--d");
+          set(el, clamp((t - 0.08 - i * 0.22) / 0.22));
+          return;
+        }
+        var enter = clamp((t - 0.04 - i * 0.26) / 0.12);
+        var leave = i < people.length - 1 ? clamp((t - 0.26 - i * 0.26) / 0.07) : 0;
+        el.style.setProperty("--d", leave > 0 ? "1" : "-1");
+        set(el, enter * (1 - leave));
       });
       set(scene.querySelector(".team-more"), clamp((t - 0.76) / 0.14));
     }
