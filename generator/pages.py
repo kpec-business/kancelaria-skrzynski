@@ -46,7 +46,7 @@ def main():
 (function () {{
   var form = document.querySelector("form[data-demo]");
   if (!form) return;
-  var button = form.querySelector(".btn-primary");
+  var button = form.querySelector("#f-send");
   var status = form.querySelector(".form-status");
   button.addEventListener("click", function () {{
     if (status) status.textContent = "{NOTE}";

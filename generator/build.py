@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "30"
+ASSET_V = "35"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -194,27 +194,33 @@ TOPICS = [s["nav"] for s in SERVICES] + ["Inna sprawa"]
 
 
 def form_section(topic="", heading="Napisz do nas", intro=None):
-    opts = "".join(
-        f'<option value="{esc(t)}"{" selected" if t == topic else ""}>{esc(t)}</option>' for t in TOPICS
+    chips = "".join(
+        f'<label class="chip"><input type="radio" name="topic" value="{esc(t)}"{" checked" if t == topic else ""}><span>{esc(t)}</span></label>'
+        for t in TOPICS
     )
-    opts = f'<option value=""{" selected" if not topic else ""}>Wybierz temat</option>' + opts
-    intro = intro or "Opisz krótko sprawę. Odpowiemy na podany adres e-mail lub numer telefonu."
+    intro = intro or "Trzy krótkie kroki. Odpowiemy na podany adres e-mail lub numer telefonu."
     return (
         '<section class="section" id="formularz"><div class="wrap form-wrap">'
         f'<div><h2>{esc(heading)}</h2><p class="section-intro">{esc(intro)}</p>'
         f'<p class="form-alt">Możesz też napisać bezpośrednio na <a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a>.</p></div>'
         '<form class="form" method="post" action="/form.php" novalidate>'
+        '<ol class="form-progress" aria-hidden="true"><li>Sprawa</li><li>Opis</li><li>Kontakt</li></ol>'
+        '<fieldset class="step"><legend>Czego dotyczy sprawa?</legend>'
+        f'<div class="chips">{chips}</div>'
+        '<div class="step-nav"><button type="button" class="btn btn-next">Dalej</button></div></fieldset>'
+        '<fieldset class="step"><legend>Co się wydarzyło?</legend>'
+        '<div class="field"><label for="f-msg">Opis sprawy</label><textarea id="f-msg" name="message" rows="6" required minlength="10" maxlength="4000" placeholder="Np. kiedy podpisano umowę i co budzi wątpliwości"></textarea></div>'
+        '<div class="step-nav"><button type="button" class="btn-back">Wstecz</button><button type="button" class="btn btn-next">Dalej</button></div></fieldset>'
+        '<fieldset class="step"><legend>Jak się z Tobą skontaktować?</legend>'
         '<div class="field"><label for="f-name">Imię i nazwisko</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>'
         '<div class="field"><label for="f-email">Adres e-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="150"></div>'
         '<div class="field"><label for="f-phone">Telefon (opcjonalnie)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></div>'
-        f'<div class="field"><label for="f-topic">Czego dotyczy sprawa</label><select id="f-topic" name="topic">{opts}</select></div>'
-        '<div class="field"><label for="f-msg">Opis sprawy</label><textarea id="f-msg" name="message" rows="6" required minlength="10" maxlength="4000"></textarea></div>'
-        '<div class="field hp" aria-hidden="true"><label for="f-web">Nie wypełniaj tego pola</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-        '<input type="hidden" name="ts" value="">'
         '<div class="field check"><input id="f-consent" name="consent" type="checkbox" value="1" required>'
         '<label for="f-consent">Znam <a href="/polityka-prywatnosci/">politykę prywatności</a> i zgadzam się na przetwarzanie danych w celu odpowiedzi na zapytanie.</label></div>'
+        f'<div class="step-nav"><button type="button" class="btn-back">Wstecz</button><button class="btn btn-primary" type="submit" id="f-send">{CTA}</button></div></fieldset>'
+        '<div class="field hp" aria-hidden="true"><label for="f-web">Nie wypełniaj tego pola</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
+        '<input type="hidden" name="ts" value="">'
         '<p class="form-status" role="status" aria-live="polite"></p>'
-        f'<button class="btn btn-primary" type="submit">{CTA}</button>'
         "</form></div></section>"
     )
 
@@ -580,25 +586,46 @@ def home_page():
     hero = (
         '<section class="hero">'
         f'{photo("hero", 1920, 1080, "hero-img", eager=True)}'
-        '<div class="wrap hero-text">'
+        '<div class="wrap hero-main">'
         "<h1>Kancelaria adwokacka w Brzegu i we Wrocławiu</h1>"
-        '<p class="hero-lead">Kredyty, nieruchomości, firmy i samorządy.</p>'
-        f'<div class="hero-actions"><a class="btn btn-primary" href="/kontakt/">{CTA}</a>'
-        f'<a class="btn btn-secondary btn-on-dark" href="/uslugi/">Zobacz usługi</a>{phone_btn}</div></div>'
+        f'<div class="hero-actions"><a class="btn btn-primary" href="#formularz">{CTA}</a>'
+        f'<a class="btn btn-secondary btn-on-dark" href="#uslugi">Zobacz usługi</a>{phone_btn}</div></div>'
         "</section>"
     )
+    rows = "".join(
+        f'<article class="case">{photo("uslugi/" + slug, 800, 600, "case-img")}'
+        f'<div><h3>{esc(title)}</h3><p>{esc(text)}</p><p><a href="/{slug}/">{esc(more)}</a></p></div></article>'
+        for slug, title, text, more in (
+            ("kredyty-frankowe", "Kredyt powiązany z frankiem", "Analizujemy umowę, przeliczamy dotychczasowe spłaty i wybieramy drogę: sąd, ugodę albo mediację.", "Kredyty frankowe"),
+            ("sluzebnosc-przesylu", "Słup lub gazociąg na działce", "Właściciel gruntu może dochodzić od przedsiębiorstwa przesyłowego wynagrodzenia i ustanowienia odpłatnej służebności.", "Służebność przesyłu"),
+            ("zadania-zlecone-jst", "Gmina dopłaca do zadań zleconych", "Sprawdzamy, czy dotacje pokrywają uzasadnione koszty, i dochodzimy różnicy od Skarbu Państwa.", "Zadania zlecone JST"),
+        )
+    )
+    cases = f'<section class="section section-alt"><div class="wrap"><h2>Typowe sprawy</h2>{rows}</div></section>'
     tiles = "".join(service_tile(x) for x in SERVICES)
     services = (
         '<section class="section" id="uslugi"><div class="wrap"><h2>Usługi</h2>'
         f'<div class="svc-grid">{tiles}</div>'
         '</div></section>'
     )
+    people = "".join(
+        f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r, _, _ in TEAM
+    )
     about = (
         '<section class="section section-dark"><div class="wrap about">'
         f'{photo("zespol", 1000, 750, "about-img")}'
-        "<div><h2>Kancelaria</h2>"
-        "<p>Dwóch adwokatów i radca prawny. Siedziba w Brzegu, oddział we Wrocławiu. Sprawy frankowe prowadzimy od 2021 roku.</p>"
-        '<p><a href="/o-kancelarii/">Poznaj zespół kancelarii</a></p></div></div></section>'
+        "<div><h2>Kto poprowadzi sprawę</h2>"
+        f'<ul class="team">{people}</ul>'
+        "<p>Przy analizach finansowych i rachunkowych pracują z nami specjaliści współpracujący. Sprawy frankowe prowadzimy od 2021 roku.</p>"
+        '<p><a href="/o-kancelarii/">Poznaj cały zespół</a></p></div></div></section>'
+    )
+    prepare = (
+        '<section class="section section-alt"><div class="wrap"><h2>Co przygotować na pierwszą rozmowę</h2>'
+        '<ul class="prepare">'
+        "<li><h3>Umowa</h3><p>Umowa kredytu lub inny dokument, którego dotyczy sprawa, razem z aneksami.</p></li>"
+        "<li><h3>Rozliczenia</h3><p>Harmonogram spłat albo zestawienie wpłat, jeśli sprawa dotyczy kredytu.</p></li>"
+        "<li><h3>Korespondencja</h3><p>Pisma od banku, urzędu, sądu lub drugiej strony.</p></li>"
+        "</ul></div></section>"
     )
     process = (
         '<section class="section"><div class="wrap"><h2>Jak pracujemy</h2>'
@@ -620,7 +647,7 @@ def home_page():
          "Tak, w zakresie zależnym od okoliczności. Gdy nie możemy spełnić oczekiwań klienta, rekomendujemy specjalistę z danej dziedziny."),
     ]
     faq_html = '<section class="section section-alt"><div class="wrap prose">' + faq_section(faq) + "</div></section>"
-    main = hero + services + about + process + faq_html + form_section(heading=CTA) + offices_section()
+    main = hero + services + cases + about + process + prepare + faq_html + form_section(heading=CTA) + offices_section()
     return {"path": path, "title": "Kancelaria adwokacka Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": [("Strona główna", "/")], "faq": faq, "title_full": "Kancelaria adwokacka Brzeg i Wrocław | Aleksander Skrzyński"}
 
 

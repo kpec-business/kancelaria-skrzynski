@@ -224,7 +224,7 @@
 
 (function () {
   if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .faq .acc, .form-wrap > *, .people li, .prose > section");
+  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .case, .prepare li, .team li, .faq .acc, .form-wrap > *, .people li, .prose > section");
   if (!items.length) return;
   var io = new IntersectionObserver(function (entries) {
     var order = 0;
@@ -243,9 +243,79 @@
 })();
 
 (function () {
+  var form = document.querySelector("form.form");
+  if (!form) return;
+  var steps = form.querySelectorAll(".step");
+  var marks = form.querySelectorAll(".form-progress li");
+  var current = 0;
+  form.classList.add("stepped");
+
+  function show(index, focus) {
+    current = index;
+    steps.forEach(function (step, i) {
+      step.classList.toggle("active", i === index);
+    });
+    marks.forEach(function (mark, i) {
+      mark.classList.toggle("done", i <= index);
+    });
+    if (focus) {
+      var target = steps[index].querySelector("textarea, input:checked, input");
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function messageOk() {
+    var msg = form.elements.message;
+    var old = msg.parentNode.querySelector(".err");
+    if (old) old.remove();
+    var ok = msg.value.trim().length >= 10;
+    msg.setAttribute("aria-invalid", ok ? "false" : "true");
+    if (!ok) {
+      var err = document.createElement("span");
+      err.className = "err";
+      err.textContent = "Opisz sprawę w co najmniej 10 znakach.";
+      msg.parentNode.appendChild(err);
+      msg.focus();
+    }
+    return ok;
+  }
+
+  function next() {
+    if (current === 1 && !messageOk()) return;
+    show(Math.min(current + 1, steps.length - 1), true);
+  }
+
+  form.addEventListener("click", function (e) {
+    if (e.target.closest(".btn-next")) next();
+    if (e.target.closest(".btn-back")) show(current - 1, true);
+    if (e.target.matches(".chip input") && e.detail > 0) next();
+  });
+
+  form.addEventListener("submit", function (e) {
+    if (current < steps.length - 1) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      next();
+    }
+  }, true);
+
+  document.querySelectorAll("[data-topic]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var topic = link.getAttribute("data-topic");
+      form.querySelectorAll(".chip input").forEach(function (input) {
+        input.checked = input.value === topic;
+      });
+      show(1, false);
+    });
+  });
+
+  show(form.querySelector(".chip input:checked") ? 1 : 0, false);
+})();
+
+(function () {
   var form = document.querySelector("form[data-demo]");
   if (!form) return;
-  var button = form.querySelector(".btn-primary");
+  var button = form.querySelector("#f-send");
   var status = form.querySelector(".form-status");
   button.addEventListener("click", function () {
     if (status) status.textContent = "Formularz jest na razie nieaktywny. Napisz na sekretariat@kancelariaskrzynski.pl.";
