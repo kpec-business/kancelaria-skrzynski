@@ -14,7 +14,7 @@ def privacy(f, date):
 <section><h2>Komu przekazujemy dane?</h2>
 <ul>
 <li>Dostawcy infrastruktury serwerowej, w której działa strona i obsługiwana jest poczta e-mail, na podstawie umów powierzenia lub zasad usługi.</li>
-<li>Google, z którego serwerów ładuje się mapa (Google Maps) na stronie Kontakt, dopiero po kliknięciu przycisku wczytania mapy. Przeglądarka łączy się wtedy z serwerami Google i przekazuje m.in. adres IP. Google może przekazywać dane poza Europejski Obszar Gospodarczy na podstawie mechanizmów przewidzianych w RODO.</li>
+<li>Google, z którego serwerów ładuje się mapa (Google Maps) na stronie głównej i na stronie Kontakt, od razu po otwarciu strony, chyba że wyłączysz mapy. Przeglądarka łączy się wtedy z serwerami Google i przekazuje m.in. adres IP. Google może przekazywać dane poza Europejski Obszar Gospodarczy na podstawie mechanizmów przewidzianych w RODO.</li>
 <li>Osobom i podmiotom współpracującym z kancelarią przy konkretnej sprawie (rzeczoznawcom, analitykom finansowym, specjalistom od rachunkowości), z zachowaniem poufności.</li>
 <li>Sądom, organom i innym podmiotom, gdy wymagają tego przepisy albo prowadzona sprawa.</li>
 </ul></section>
@@ -34,14 +34,14 @@ def privacy(f, date):
 def cookies(f, date):
     return f"""
 <section><h2>Czy strona używa cookies?</h2>
-<p>Strona nie używa plików cookies analitycznych, reklamowych ani marketingowych. Nie ładujemy skryptów analitycznych, pikseli reklamowych ani zewnętrznego czatu. Jeśli w przyszłości dodamy takie narzędzia, uruchomią się dopiero po Twojej zgodzie, a ustawienia zgód znajdziesz pod przyciskiem „Ustawienia cookies” w stopce.</p>
+<p>Strona nie używa własnych plików cookies analitycznych, reklamowych ani marketingowych. Wyświetla mapy Google, a Google może przy tym zapisywać własne pliki cookies. Mapy możesz wyłączyć w banerze lub pod przyciskiem „Ustawienia cookies” w stopce.</p>
 <p>Dokument obowiązuje od {date}.</p></section>
 <section><h2>Jakie dane zapisujemy w przeglądarce?</h2>
 <table><thead><tr><th scope="col">Nazwa</th><th scope="col">Cel</th><th scope="col">Rodzaj</th></tr></thead><tbody>
-<tr><td>ks_consent</td><td>Zapamiętanie wyboru dotyczącego zgód na narzędzia opcjonalne. Zapisywany tylko wtedy, gdy na stronie działają takie narzędzia i dokonasz wyboru.</td><td>Niezbędny, pamięć lokalna przeglądarki</td></tr>
+<tr><td>ks_consent</td><td>Zapamiętanie wyboru dotyczącego zgód na narzędzia opcjonalne. Zapisywany, gdy dokonasz wyboru.</td><td>Niezbędny, pamięć lokalna przeglądarki</td></tr>
 </tbody></table></section>
 <section><h2>Zasoby zewnętrzne</h2>
-<p>Czcionki są hostowane na serwerze kancelarii. Mapa z Google Maps na stronie Kontakt ładuje się dopiero po kliknięciu przycisku wczytania mapy. Podczas jej pobierania przeglądarka łączy się z serwerami Google, a Google może zapisywać własne pliki cookies na zasadach opisanych w swojej polityce prywatności.</p></section>
+<p>Czcionki są hostowane na serwerze kancelarii. Mapy Google na stronie głównej i na stronie Kontakt ładują się od razu po otwarciu strony, chyba że je wyłączysz. Podczas jej pobierania przeglądarka łączy się z serwerami Google, a Google może zapisywać własne pliki cookies na zasadach opisanych w swojej polityce prywatności.</p></section>
 <section><h2>Jak zmienić ustawienia?</h2>
 <p>Użyj przycisku „Ustawienia cookies” w stopce strony. Pliki cookies możesz też usunąć lub zablokować w ustawieniach przeglądarki. Blokada plików cookies Google może ograniczyć działanie osadzonych map.</p>
 <p>Więcej o przetwarzaniu danych w <a href="/polityka-prywatnosci/">polityce prywatności</a>. Pytania: <a href="mailto:{f['email']}">{f['email']}</a>.</p></section>

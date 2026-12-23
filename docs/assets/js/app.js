@@ -45,20 +45,7 @@
     }
   });
 
-  document.querySelectorAll(".js-load-map").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var frame = document.createElement("iframe");
-      frame.className = "map";
-      frame.src = btn.getAttribute("data-src");
-      frame.title = btn.getAttribute("data-title");
-      frame.width = 600;
-      frame.height = 280;
-      frame.referrerPolicy = "no-referrer-when-downgrade";
-      btn.closest(".map-ph").replaceWith(frame);
-    });
-  });
-
-  var tools = window.KS_TOOLS || [];
+  var tools = [{ id: "maps", label: "Mapy Google" }].concat(window.KS_TOOLS || []);
   var KEY = "ks_consent";
   var dialog = document.getElementById("consent-dialog");
   var body = document.getElementById("consent-body");
@@ -78,9 +65,40 @@
     } catch (e) {}
   }
 
+  function showMaps(allowed) {
+    document.querySelectorAll(".map-box").forEach(function (box) {
+      var frame = box.querySelector("iframe");
+      var off = box.querySelector("button");
+      if (allowed) {
+        if (frame) return;
+        frame = document.createElement("iframe");
+        frame.className = "map";
+        frame.src = box.getAttribute("data-src");
+        frame.title = box.getAttribute("data-title");
+        frame.referrerPolicy = "no-referrer-when-downgrade";
+        box.textContent = "";
+        box.appendChild(frame);
+      } else if (!off) {
+        off = document.createElement("button");
+        off.type = "button";
+        off.className = "btn btn-secondary";
+        off.textContent = "Włącz mapę";
+        off.addEventListener("click", function () {
+          var choice = readChoice() || {};
+          choice.maps = true;
+          saveChoice(choice);
+          loadTools(choice);
+        });
+        box.textContent = "";
+        box.appendChild(off);
+      }
+    });
+  }
+
   function loadTools(choice) {
+    showMaps(!choice || choice.maps !== false);
     tools.forEach(function (t) {
-      if (choice && choice[t.id] && !document.getElementById("tool-" + t.id)) {
+      if (t.src && choice && choice[t.id] && !document.getElementById("tool-" + t.id)) {
         var s = document.createElement("script");
         s.id = "tool-" + t.id;
         s.src = t.src;
@@ -96,7 +114,7 @@
       body.innerHTML = "<p>Strona nie używa obecnie cookies analitycznych ani reklamowych. Szczegóły w <a href=\"/kancelaria-skrzynski/polityka-cookies/\">polityce cookies</a>.</p>";
       return;
     }
-    var cur = readChoice() || {};
+    var cur = readChoice() || { maps: true };
     var html = "<p>Wybierz, na jakie narzędzia opcjonalne się zgadzasz.</p>";
     tools.forEach(function (t) {
       html += "<p><label><input type=\"checkbox\" data-tool=\"" + t.id + "\"" + (cur[t.id] ? " checked" : "") + "> " + t.label + "</label></p>";
@@ -110,6 +128,7 @@
       });
       saveChoice(choice);
       loadTools(choice);
+      if (banner) banner.hidden = true;
       dialog.close();
     });
   }
@@ -123,8 +142,9 @@
 
   var existing = readChoice();
   if (tools.length && !existing && banner) {
+    showMaps(true);
     banner.hidden = false;
-    banner.innerHTML = "<p>Używamy narzędzi opcjonalnych tylko za Twoją zgodą. <a href=\"/kancelaria-skrzynski/polityka-cookies/\">Polityka cookies</a>.</p><div class=\"consent-actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"all\">Akceptuj</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"none\">Odrzuć</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"set\">Ustawienia</button></div>";
+    banner.innerHTML = "<p>Mapy Google na tej stronie mogą zapisywać pliki cookies. Możesz je wyłączyć. <a href=\"/kancelaria-skrzynski/polityka-cookies/\">Polityka cookies</a>.</p><div class=\"consent-actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"all\">Akceptuj</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"none\">Odrzuć</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"set\">Ustawienia</button></div>";
     banner.addEventListener("click", function (e) {
       var act = e.target.getAttribute && e.target.getAttribute("data-act");
       if (!act) return;

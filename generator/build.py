@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "49"
+ASSET_V = "50"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -157,33 +157,28 @@ def footer_html():
     )
 
 
-def maps_html(interactive=False):
+def maps_html():
     cards = []
     for o in FIRM["offices"]:
         q = o["map"].replace(" ", "+").replace("/", "%2F")
         src = f"https://maps.google.com/maps?q={q}&output=embed"
-        link = f'<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query={q}" rel="noopener">Pokaż na mapie Google</a>'
-        ph = ""
-        if interactive:
-            ph = (
-                f'<div class="map-ph"><div><p>Mapa ładuje się z serwerów Google dopiero po kliknięciu.</p>'
-                f'<button type="button" class="btn btn-secondary js-load-map" data-src="{src}" data-title="Mapa: {esc(o["label"].lower())}, {esc(o["map"])}">Wczytaj mapę</button></div></div>'
-            )
+        link = f"https://www.google.com/maps/search/?api=1&amp;query={q}"
         cards.append(
             '<div class="office">'
             f'<h3>{esc(o["label"])}</h3>'
             f'<p>{office_address_html(o)}</p>'
-            f'{ph}<p>{link}</p>'
+            f'<div class="map-box" data-src="{src}" data-title="Mapa: {esc(o["label"].lower())}, {esc(o["map"])}">'
+            f'<a href="{link}" rel="noopener">Pokaż na mapie Google</a></div>'
             "</div>"
         )
     return f'<div class="offices">{"".join(cards)}</div>'
 
 
-def offices_section(h2="Gdzie nas znajdziesz", interactive=False):
+def offices_section(h2="Gdzie nas znajdziesz", extra=""):
     return (
         '<section class="section section-alt"><div class="wrap">'
         f"<h2>{esc(h2)}</h2>"
-        f"{maps_html(interactive)}"
+        f"{maps_html()}{extra}"
         "</div></section>"
     )
 
@@ -566,22 +561,13 @@ def contact_page():
     h1 = "Kontakt z kancelarią adwokacką w Brzegu i we Wrocławiu"
     lead = "Napisz do nas przez formularz albo na adres e-mail. Opisz krótko sprawę, a wskażemy, jakie dokumenty będą potrzebne do wstępnej analizy."
     desc = "Kontakt z Kancelarią Adwokacką Aleksander Skrzyński: siedziba w Brzegu, oddział we Wrocławiu, e-mail i formularz. Umów konsultację."
-    phone = f'<dt>Telefon</dt><dd><a href="tel:{FIRM["phone_href"]}">{esc(FIRM["phone"])}</a></dd>' if FIRM["phone"] else ""
     data = (
-        '<section class="section"><div class="wrap prose"><h2>Dane kontaktowe</h2>'
-        f'<dl class="facts"><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd>'
-        f'<dt>Siedziba</dt><dd>{office_address_html(FIRM["offices"][0])}</dd>'
-        f'<dt>Oddział</dt><dd>{office_address_html(FIRM["offices"][1])}</dd>'
-        f'{phone}<dt>E-mail</dt><dd><a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a></dd>'
-        f'<dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd>'
-        f'<dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></dl></div></section>'
+        '<dl class="firm-data">'
+        f'<div><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd></div>'
+        f'<div><dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd></div>'
+        f'<div><dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd></div><div><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></div></dl>'
     )
-    main = (
-        hero_head(h1, lead)
-        + form_section(heading="Napisz do nas")
-        + data
-        + offices_section("Dojazd i mapy", interactive=True)
-    )
+    main = hero_head(h1, lead) + form_section(heading="Napisz do nas") + offices_section("Kontakt i dojazd", data)
     return {"path": path, "title": "Kontakt: kancelaria adwokacka Brzeg, Wrocław", "desc": desc, "main": main, "crumbs": cr, "webtype": "ContactPage"}
 
 
