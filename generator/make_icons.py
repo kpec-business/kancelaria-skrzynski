@@ -8,7 +8,7 @@ os.makedirs(IMG, exist_ok=True)
 
 GREEN = (17, 39, 53)
 BRASS = (200, 169, 106)
-PAPER = (246, 243, 237)
+PAPER = (250, 250, 248)
 FONT_BOLD = "C:/Windows/Fonts/georgiab.ttf"
 FONT = "C:/Windows/Fonts/georgia.ttf"
 FONT_PATH = FONT_BOLD if os.path.exists(FONT_BOLD) else FONT

@@ -3,9 +3,9 @@
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/manrope-800.woff2") format("woff2"); }
 
 :root {
-  --bg: #f5f1e8;
-  --paper: #fffdf8;
-  --alt: #ebe5d6;
+  --bg: #fafaf8;
+  --paper: #ffffff;
+  --alt: #f0f0ed;
   --ink: #14222c;
   --muted: #4a5760;
   --navy: #112735;
@@ -13,8 +13,8 @@
   --gold-hover: #d8bc82;
   --gold: #c8a96a;
   --gold-text: #7d5f1c;
-  --line: #d9d1bf;
-  --on-dark: #f5f1e8;
+  --line: #e0e0db;
+  --on-dark: #fafaf8;
   --on-dark-muted: #c3ccd2;
   --focus: #112735;
   --error: #a11d1d;
@@ -203,7 +203,7 @@ li { margin-bottom: 0.4rem; }
 .f-list li { margin-bottom: 0.6rem; }
 .f-links li { margin-bottom: 0.15rem; }
 .f-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.f-note { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid rgba(246, 243, 237, 0.22); font-size: 0.9375rem; }
+.f-note { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid rgba(250, 250, 248, 0.22); font-size: 0.9375rem; }
 .f-copy { font-size: 0.9375rem; margin: 0; }
 
 .consent { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s3); max-width: 32rem; width: calc(100% - 2rem); background: var(--paper); color: var(--ink); }
@@ -232,7 +232,7 @@ li { margin-bottom: 0.4rem; }
   .nav.open { display: flex; }
   .nav-list { flex-direction: column; align-items: stretch; gap: 0; }
   .nav-list > li > a, .sub-toggle { width: 100%; justify-content: space-between; min-height: 48px; padding: 0 0.5rem; border-bottom: 1px solid var(--line); border-radius: 0; }
-  .sub { position: static; box-shadow: none; border: 0; border-left: 3px solid var(--gold); padding: var(--s1) 0 var(--s1) var(--s2); }
+  .sub { position: static; box-shadow: none; border: 0; padding: var(--s1) 0 var(--s1) var(--s2); }
   .has-sub.open .sub { display: block; }
   .sub-list { columns: 1; }
   .sub li a { padding: 0.55rem 0; min-height: 44px; display: flex; align-items: center; }
@@ -339,7 +339,7 @@ a, a:hover, a:focus, .link-btn { text-decoration: none; }
 .case a { font-weight: 700; color: var(--gold-text); }
 
 .team { list-style: none; margin: 0 0 var(--s3); padding: 0; }
-.team li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s2); margin: 0; padding: var(--s2) 0; border-bottom: 1px solid rgba(245, 241, 232, 0.2); }
+.team li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s2); margin: 0; padding: var(--s2) 0; border-bottom: 1px solid rgba(250, 250, 248, 0.2); }
 .team .person-name { font-weight: 700; font-size: 1.3rem; color: var(--on-dark); }
 .team .person-role { color: var(--on-dark-muted); }
 
@@ -403,7 +403,7 @@ a, a:hover, a:focus, .link-btn { text-decoration: none; }
 #formularz .form-progress li.done::before { background: var(--gold); }
 #formularz .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 #formularz .chip span { justify-content: center; height: 100%; min-height: 60px; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; text-align: center; line-height: 1.3; font-weight: 700; color: var(--navy); }
-#formularz .chip:hover span { border-color: var(--gold); background: #fbf6ea; }
+#formularz .chip:hover span { border-color: var(--gold); background: #fbf9f4; }
 #formularz .chip input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
 #formularz .field input[type="text"], #formularz .field input[type="email"], #formularz .field input[type="tel"], #formularz .field textarea { min-height: 56px; border-color: var(--line); border-radius: 8px; background: #fff; }
 #formularz .field textarea { min-height: 11rem; }

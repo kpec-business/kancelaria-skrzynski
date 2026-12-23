@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "62"
+ASSET_V = "64"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -846,7 +846,7 @@ def manifest():
             "short_name": FIRM["short"],
             "start_url": "/",
             "display": "browser",
-            "background_color": "#f5f1e8",
+            "background_color": "#fafaf8",
             "theme_color": "#112735",
             "lang": "pl",
             "icons": [
