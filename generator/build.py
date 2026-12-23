@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "58"
+ASSET_V = "61"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -605,39 +605,65 @@ def services_index():
     return {"path": path, "title": "Usługi prawne w Brzegu i Wrocławiu", "desc": desc, "main": main, "crumbs": cr, "webtype": "CollectionPage"}
 
 
+def org_photo(name):
+    html = photo("osoby/" + person_slug(name), 600, 750, "org-img")
+    if html.startswith("<span"):
+        html = f'<img class="org-img" src="/assets/img/osoby/sylwetka.svg?v={ASSET_V}" alt="" width="600" height="750" loading="lazy" decoding="async">'
+    return html
+
+
+def org_cards(people, kind):
+    cards = "".join(
+        f'<li class="org-card">{org_photo(n)}<div><h3>{esc(n)}</h3><p class="org-role">{esc(r)}</p>'
+        + (f'<p class="org-text">{esc(t)}</p>' if t else "")
+        + "</div></li>"
+        for n, r, t in people
+    )
+    return f'<ul class="org org-{kind}">{cards}</ul>'
+
+
 def about_page():
     path = "/o-kancelarii/"
     cr = [("Strona główna", "/"), ("O kancelarii", path)]
-    team = "".join(person_card(n, r) for n, r, _, _ in TEAM)
-    staff = "".join(person_card(n, r) for n, r in OFFICE_STAFF)
-    collab = "".join(
-        f'<li><span class="person-name">{esc(n)}</span><span class="person-role">{esc(r)}</span></li>' for n, r in COLLAB
+    head = TEAM[0]
+    lawyers = [(n, r, "") for n, r, _, _ in TEAM[1:]]
+    analysts = [
+        ("Artur Michałuszek", "Analiza finansowa sektora publicznego", "Liczy finanse gmin, powiatów, województw i innych podmiotów publicznych."),
+        ("Joanna Michałuszek", "Rachunkowość i finanse", "Analizuje finanse i księgi podmiotów prywatnych."),
+        ("Marzena Filipek", "Księgowość i podatki", "Zajmuje się księgowością i doradztwem podatkowym."),
+    ]
+    office = [
+        ("Karolina Binkowska", "Biuro kancelarii", ""),
+        ("Anna Popłońska", "Biuro kancelarii, stażystka", ""),
+        ("Mateusz Skrzyński", "Informatyka i AI", ""),
+    ]
+    links = "".join(
+        f'<li><a href="/{slug}/">{esc(SVC[slug]["nav"])}</a></li>'
+        for slug in ("kredyty-frankowe", "wibor", "sankcja-kredytu-darmowego", "sluzebnosc-przesylu", "zadania-zlecone-jst", "prawo-spolek", "umowy-o-roboty-budowlane", "bledy-medyczne")
     )
     h1 = "Kancelaria adwokacka Aleksandra Skrzyńskiego w Brzegu i we Wrocławiu"
-    lead = "Kancelaria Adwokacka Adwokat Aleksander Skrzyński ma siedzibę w Brzegu i oddział we Wrocławiu. Prowadzimy sprawy kredytobiorców, samorządów, właścicieli nieruchomości i firm."
     desc = "Kancelaria adwokacka w Brzegu z oddziałem we Wrocławiu: adwokaci, radca prawny, biuro i specjaliści od rachunkowości oraz analizy finansowej. Dane i zespół."
     main = (
-        page_hero(h1, "hero")
-        + statement(lead)
-        + '<div class="section section-alt"><div class="wrap rows">'
-        + f'<article class="case">{photo("uslugi/sprawy-sadowe", 800, 600, "case-img")}<div><h2>Kim jesteśmy?</h2>'
-        + '<p class="row-lead">Sprawy frankowe prowadzimy od 2021 roku.</p>'
-        + more_block(
-            "<p>Adwokat Aleksander Skrzyński prowadzi kancelarię w Brzegu przy ul. Armii Krajowej 14/8 i oddział we Wrocławiu przy ul. Pięknej 23D/19. "
-            + f"Jest wpisany na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w Opolu pod numerem {esc(FIRM['wpis'])}.</p>"
-            + "<p>Zajmujemy się m.in. kredytami z WIBOR-em, służebnością przesyłu, obrotem nieruchomościami, prawem spółek, umowami o roboty budowlane i finansami samorządów. "
-            + '<a href="/uslugi/">Zobacz pełną listę usług</a>.</p>'
-        )
-        + "</div></article></div></div>"
-        + f'<section class="section section-dark"><div class="wrap"><h2>Prawnicy</h2><ul class="persons">{team}</ul></div></section>'
-        + f'<section class="section"><div class="wrap"><h2>Biuro kancelarii</h2><ul class="persons persons-light persons-center">{staff}</ul></div></section>'
-        + '<section class="section"><div class="wrap"><h2>Osoby współpracujące</h2>'
-        + f'<ul class="points">{collab}</ul>'
-        + '<h2>Dane kancelarii</h2><dl class="firm-data">'
+        page_hero(h1, "hero", cta=True)
+        + '<section class="section"><div class="wrap"><ul class="figures">'
+        + "<li><strong>2021</strong><span>od tego roku prowadzimy sprawy frankowe</span></li>"
+        + "<li><strong>2</strong><span>biura: Brzeg i Wrocław</span></li>"
+        + "<li><strong>3</strong><span>prawników: dwóch adwokatów i radca prawny</span></li>"
+        + "</ul></div></section>"
+        + '<section class="section section-dark"><div class="wrap"><h2>Kancelarię prowadzi</h2>'
+        + f'<div class="boss">{org_photo(head[0])}<div><h3>{esc(head[0])}</h3><p class="org-role">{esc(head[1])}</p>'
+        + f"<p>Członek Okręgowej Rady Adwokackiej w Opolu, numer wpisu {esc(FIRM['wpis'])}. Kancelaria ma siedzibę w Brzegu i oddział we Wrocławiu.</p>"
+        + f'<a class="btn btn-primary" href="#formularz">{CTA}</a></div></div></div></section>'
+        + '<section class="section"><div class="wrap"><h2>Prawnicy</h2>' + org_cards(lawyers, "two") + "</div></section>"
+        + '<section class="section section-alt"><div class="wrap"><h2>Liczby i podatki</h2>' + org_cards(analysts, "three") + "</div></section>"
+        + '<section class="section"><div class="wrap"><h2>Biuro i technologia</h2>' + org_cards(office, "small") + "</div></section>"
+        + f'<section class="section section-alt"><div class="wrap"><h2>Nasze sprawy</h2><ul class="points points-links">{links}</ul>'
+        + '<dl class="firm-data">'
         + f'<div><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd></div>'
         + f'<div><dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd></div>'
         + f'<div><dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd></div><div><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></div></dl>'
         + f'<p class="disclaimer">{DISCLAIMER}</p></div></section>'
+        + form_section(heading=CTA)
         + offices_section("Gdzie nas znajdziesz")
     )
     return {"path": path, "title": "O kancelarii Skrzyński: Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": cr, "webtype": "AboutPage"}
@@ -647,7 +673,7 @@ def contact_page():
     path = "/kontakt/"
     cr = [("Strona główna", "/"), ("Kontakt", path)]
     h1 = "Kontakt z kancelarią adwokacką w Brzegu i we Wrocławiu"
-    lead = "Napisz do nas przez formularz albo na adres e-mail. Opisz krótko sprawę, a wskażemy, jakie dokumenty będą potrzebne do wstępnej analizy."
+    lead = "Napisz, co się stało. Powiemy, jakie dokumenty przynieść."
     desc = "Kontakt z Kancelarią Adwokacką Aleksander Skrzyński: siedziba w Brzegu, oddział we Wrocławiu, e-mail i formularz. Umów konsultację."
     data = (
         '<dl class="firm-data">'
@@ -699,13 +725,13 @@ def home_page():
         ("Gdzie jest kancelaria?",
          "Siedziba kancelarii mieści się w Brzegu przy ul. Armii Krajowej 14/8, a oddział we Wrocławiu przy ul. Pięknej 23D/19."),
         ("Jak zacząć współpracę?",
-         "Napisz przez formularz lub na adres sekretariat@kancelariaskrzynski.pl i opisz krótko sprawę. Potem konsultacja, analiza dokumentów i ustalenie zakresu działań."),
+         "Wyślij formularz albo napisz na sekretariat@kancelariaskrzynski.pl. Umówimy rozmowę, przeczytamy dokumenty i ustalimy, czym się zajmiemy."),
         ("Czy kancelaria prowadzi sprawy spoza wymienionych specjalizacji?",
-         "Tak, w zakresie zależnym od okoliczności. Gdy nie możemy spełnić oczekiwań klienta, rekomendujemy specjalistę z danej dziedziny."),
+         "Zależy od sprawy. Jeśli nie możemy pomóc, polecamy specjalistę z danej dziedziny."),
     ]
     faq += [
         ("Jak pracujemy?",
-         "Najpierw konsultacja, na której poznajemy sprawę i cele. Potem analiza dokumentów i stanu prawnego oraz omówienie możliwych dróg i ich skutków. Na końcu prowadzimy sprawę: w sądzie, w mediacji lub w negocjacjach."),
+         "Najpierw rozmawiamy o sprawie. Potem czytamy dokumenty i mówimy, co można zrobić i z jakim ryzykiem. Sprawę prowadzimy w sądzie, w mediacji albo w negocjacjach."),
         ("Co przygotować na pierwszą rozmowę?",
          "Umowę lub inny dokument, którego dotyczy sprawa, razem z aneksami, harmonogram spłat albo zestawienie wpłat, jeśli chodzi o kredyt, oraz pisma od banku, urzędu, sądu lub drugiej strony."),
     ]

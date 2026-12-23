@@ -248,7 +248,7 @@
   var groups = [
     [".svc", "fx-tile"],
     [".case", "fx-case"],
-    [".points li, .steps-row li, .wide", "fx-tile"],
+    [".points li, .steps-row li, .wide, .org-card, .figures li, .boss", "fx-tile"],
     [".persons li", "fx-person"],
     [".faq .acc", "fx-acc"],
     ["form.form", "fx-form"],
