@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "53"
+ASSET_V = "56"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -447,22 +447,113 @@ def hero_head(h1, lead, cta=False):
     )
 
 
+ABBREVIATIONS = ("m.in.", "np.", "tzw.", "tj.", "ul.", "art.", "ust.", "pkt.", "poz.", "nr.", "ok.", "św.", "im.", "tys.", "mln.")
+
+
+def sentences(text):
+    parts = []
+    start = 0
+    for m in re.finditer(r"[.?!] +(?=[A-ZĄĆĘŁŃÓŚŹŻ„])", text):
+        head = text[start:m.start() + 1]
+        if head.lower().endswith(ABBREVIATIONS) or re.search(r"\b[A-ZĄĆĘŁŃÓŚŹŻ]\.$", head):
+            continue
+        if len(re.findall(r"<(?!/|br)[a-z]", head)) != len(re.findall(r"</[a-z]", head)):
+            continue
+        parts.append(head)
+        start = m.end()
+    parts.append(text[start:])
+    return parts
+
+
+def more_block(html):
+    if not html:
+        return ""
+    return f'<details class="more"><summary>Czytaj więcej</summary><div>{html}</div></details>'
+
+
+def split_body(body):
+    lead, label, visible, rest = "", "", [], []
+    blocks = [(m.group(1), m.group(0)) for m in re.finditer(r"<(p|ul|ol|table|div|h3)\b[^>]*>.*?</\1>", body, re.S)]
+    left = body
+    for _, block in blocks:
+        left = left.replace(block, "", 1)
+    assert not left.strip(), left[:200]
+    for i, (tag, block) in enumerate(blocks):
+        following = blocks[i + 1][0] if i + 1 < len(blocks) else ""
+        if tag == "p":
+            parts = sentences(re.sub(r"^<p[^>]*>|</p>$", "", block))
+            if following in ("ul", "ol", "table") and parts[-1].rstrip().endswith(":"):
+                label = f'<p class="list-label">{parts.pop()}</p>'
+            if parts and not lead:
+                take = 2 if len(parts) > 1 and len(parts[0]) + len(parts[1]) < 190 else 1
+                lead = f'<p class="row-lead">{" ".join(parts[:take])}</p>'
+                parts = parts[take:]
+            if parts:
+                rest.append(f'<p>{" ".join(parts)}</p>')
+        elif tag in ("ul", "ol"):
+            visible.append(label + block.replace(f"<{tag}", f'<{tag} class="points"', 1))
+            label = ""
+        elif tag == "table":
+            visible.append(label + f'<div class="table-scroll">{block}</div>')
+            label = ""
+        else:
+            visible.append(block)
+    return lead, "".join(visible), "".join(rest)
+
+
+def row_photo(slugs, slug, index):
+    html = photo(f"uslugi/{slug}-{index + 1}", 800, 600, "case-img")
+    if html.startswith("<span"):
+        html = photo("uslugi/" + slugs[index % len(slugs)], 800, 600, "case-img")
+    return html
+
+
+def content_rows(s):
+    slugs = list(s["related"]) + [s["slug"]]
+    rows = []
+    picture = 0
+    for heading, body in s["sections"]:
+        lead, visible, rest = split_body(body)
+        text = f"<h2>{esc(heading)}</h2>{lead}{visible}{more_block(rest)}"
+        if "<table" in visible or visible.count("<li") > 4:
+            rows.append(f'<article class="wide">{text}</article>')
+        else:
+            rows.append(f'<article class="case">{row_photo(slugs, s["slug"], picture)}<div>{text}</div></article>')
+            picture += 1
+    return "".join(rows)
+
+
+def page_hero(h1, image, cta=False):
+    button = f'<div class="hero-actions"><a class="btn btn-primary" href="#formularz">{CTA}</a></div>' if cta else ""
+    return (
+        '<header class="page-hero">'
+        f'{photo(image, 1920, 1080, "page-hero-img", eager=True)}'
+        f'<div class="wrap"><h1>{esc(h1)}</h1>{button}</div></header>'
+    )
+
+
+def statement(text):
+    parts = sentences(esc(text))
+    rest = f'<p>{" ".join(parts[1:])}</p>' if len(parts) > 1 else ""
+    return f'<section class="section statement"><div class="wrap"><p class="statement-text">{parts[0]}</p>{more_block(rest)}</div></section>'
+
+
 def build_service(s):
     path = f"/{s['slug']}/"
     cr = [("Strona główna", "/"), ("Usługi", "/uslugi/"), (s["nav"], path)]
-    secs = "".join(f"<section><h2>{esc(h)}</h2>{body}</section>" for h, body in s["sections"])
-    steps = steps_section(STEP_SETS[s["steps"]]) if s.get("steps") else ""
+    steps = ""
+    if s.get("steps"):
+        steps = f'<section class="section section-dark"><div class="wrap">{steps_section(STEP_SETS[s["steps"]]).replace("steps", "steps steps-row", 1)}</div></section>'
+    related = "".join(service_tile(SVC[x]) for x in s["related"])
     main = (
-        hero_head(s["h1"], s["lead"], cta=True)
-        + '<div class="wrap layout"><article class="prose">'
-        + secs
+        page_hero(s["h1"], "uslugi/" + s["slug"], cta=True)
+        + statement(s["lead"])
+        + f'<div class="section section-alt"><div class="wrap rows">{content_rows(s)}</div></div>'
         + steps
-        + faq_section(s["faq"])
-        + f'<p class="disclaimer">{DISCLAIMER}</p>'
-        + "</article>"
-        + related_aside(s["related"])
-        + "</div>"
-        + form_section(topic=s["nav"], heading=CTA + ": napisz o swojej sprawie")
+        + f'<div class="section"><div class="wrap faq-wrap">{faq_section(s["faq"])}</div></div>'
+        + '<section class="section section-alt"><div class="wrap"><h2>Powiązane usługi</h2>'
+        + f'<div class="svc-grid">{related}</div><p class="disclaimer">{DISCLAIMER}</p></div></section>'
+        + form_section(topic=s["nav"], heading=CTA)
         + offices_section()
     )
     return {
@@ -528,28 +619,32 @@ def about_page():
     lead = "Kancelaria Adwokacka Adwokat Aleksander Skrzyński ma siedzibę w Brzegu i oddział we Wrocławiu. Prowadzimy sprawy kredytobiorców, samorządów, właścicieli nieruchomości i firm."
     desc = "Kancelaria adwokacka w Brzegu z oddziałem we Wrocławiu: adwokaci, radca prawny, biuro i specjaliści od rachunkowości oraz analizy finansowej. Dane i zespół."
     main = (
-        hero_head(h1, lead)
-        + '<div class="wrap prose">'
-        + "<section><h2>Kim jesteśmy?</h2>"
-        + "<p>Adwokat Aleksander Skrzyński prowadzi kancelarię w Brzegu przy ul. Armii Krajowej 14/8 i oddział we Wrocławiu przy ul. Pięknej 23D/19. "
-        + f"Jest wpisany na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w Opolu pod numerem {esc(FIRM['wpis'])}.</p>"
-        + "<p>Sprawy frankowe prowadzimy od 2021 roku. Poza nimi zajmujemy się m.in. kredytami z WIBOR-em, służebnością przesyłu, obrotem nieruchomościami, prawem spółek, "
-        + 'umowami o roboty budowlane i finansami samorządów. <a href="/uslugi/">Zobacz pełną listę usług</a>.</p></section>'
-        + f'<section><h2>Prawnicy</h2><ul class="persons persons-light">{team}</ul></section>'
-        + f'<section><h2>Biuro kancelarii</h2><ul class="persons persons-light">{staff}</ul></section>'
-        + f'<section><h2>Osoby współpracujące</h2><p>Analizy finansowe, rachunkowe i podatkowe wykonują specjaliści współpracujący z kancelarią.</p><ul class="people">{collab}</ul></section>'
-        + "<section><h2>Jak pracujemy?</h2>"
-        + "<p>Sprawę zaczynamy od wstępnej konsultacji i analizy dokumentów. Następnie przedstawiamy możliwe kierunki działań i ich skutki, a decyzje podejmujemy w porozumieniu z klientem. "
-        + "Przy sprawach wymagających wyceny nieruchomości, analizy majątkowej albo finansowej korzystamy z pomocy rzeczoznawców i analityków.</p></section>"
-        + "<section><h2>Dane kancelarii</h2>"
-        + f'<dl class="facts"><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd>'
-        + f'<dt>Siedziba</dt><dd>{office_address_html(FIRM["offices"][0])}</dd>'
-        + f'<dt>Oddział</dt><dd>{office_address_html(FIRM["offices"][1])}</dd>'
-        + f'<dt>E-mail</dt><dd><a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a></dd>'
-        + f'<dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd>'
-        + f'<dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></dl></section>'
-        + f'<p class="disclaimer">{DISCLAIMER}</p>'
-        + "</div>"
+        page_hero(h1, "hero")
+        + statement(lead)
+        + '<div class="section section-alt"><div class="wrap rows">'
+        + f'<article class="case">{photo("uslugi/sprawy-sadowe", 800, 600, "case-img")}<div><h2>Kim jesteśmy?</h2>'
+        + '<p class="row-lead">Sprawy frankowe prowadzimy od 2021 roku.</p>'
+        + more_block(
+            "<p>Adwokat Aleksander Skrzyński prowadzi kancelarię w Brzegu przy ul. Armii Krajowej 14/8 i oddział we Wrocławiu przy ul. Pięknej 23D/19. "
+            + f"Jest wpisany na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w Opolu pod numerem {esc(FIRM['wpis'])}.</p>"
+            + "<p>Zajmujemy się m.in. kredytami z WIBOR-em, służebnością przesyłu, obrotem nieruchomościami, prawem spółek, umowami o roboty budowlane i finansami samorządów. "
+            + '<a href="/uslugi/">Zobacz pełną listę usług</a>.</p>'
+        )
+        + "</div></article></div></div>"
+        + f'<section class="section section-dark"><div class="wrap"><h2>Prawnicy</h2><ul class="persons">{team}</ul></div></section>'
+        + f'<section class="section"><div class="wrap"><h2>Biuro kancelarii</h2><ul class="persons persons-light persons-center">{staff}</ul></div></section>'
+        + '<section class="section section-alt"><div class="wrap"><h2>Jak pracujemy?</h2><ol class="steps steps-row">'
+        + "<li><h3>Konsultacja</h3><p>Poznajemy sprawę i cele.</p></li>"
+        + "<li><h3>Analiza</h3><p>Sprawdzamy dokumenty i stan prawny.</p></li>"
+        + "<li><h3>Kierunek działań</h3><p>Omawiamy możliwe drogi i skutki.</p></li>"
+        + "<li><h3>Prowadzenie sprawy</h3><p>Sąd, mediacja lub negocjacje.</p></li></ol></div></section>"
+        + '<section class="section"><div class="wrap"><h2>Osoby współpracujące</h2>'
+        + f'<ul class="points">{collab}</ul>'
+        + '<h2>Dane kancelarii</h2><dl class="firm-data">'
+        + f'<div><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd></div>'
+        + f'<div><dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd></div>'
+        + f'<div><dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd></div><div><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></div></dl>'
+        + f'<p class="disclaimer">{DISCLAIMER}</p></div></section>'
         + offices_section("Gdzie nas znajdziesz")
     )
     return {"path": path, "title": "O kancelarii Skrzyński: Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": cr, "webtype": "AboutPage"}
@@ -567,7 +662,7 @@ def contact_page():
         f'<div><dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd></div>'
         f'<div><dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd></div><div><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></div></dl>'
     )
-    main = hero_head(h1, lead) + form_section(heading="Napisz do nas") + offices_section("Kontakt i dojazd", data)
+    main = page_hero(h1, "hero") + form_section(heading="Napisz do nas") + offices_section("Kontakt i dojazd", data)
     return {"path": path, "title": "Kontakt: kancelaria adwokacka Brzeg, Wrocław", "desc": desc, "main": main, "crumbs": cr, "webtype": "ContactPage"}
 
 

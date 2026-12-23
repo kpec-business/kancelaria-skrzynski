@@ -248,6 +248,7 @@
   var groups = [
     [".svc", "fx-tile"],
     [".case", "fx-case"],
+    [".points li, .steps-row li, .wide", "fx-tile"],
     [".persons li", "fx-person"],
     [".faq .acc", "fx-acc"],
     ["form.form", "fx-form"],
@@ -256,12 +257,12 @@
   var items = [];
   groups.forEach(function (group) {
     document.querySelectorAll(group[0]).forEach(function (el) {
-      if (group[1] === "fx-title" && el.closest("form, .team-scene, .svc, .faq summary")) return;
+      if (group[1] === "fx-title" && el.closest("form, .team-scene, .svc, .faq summary, .case, .wide")) return;
       el.classList.add(group[1]);
       items.push(el);
     });
   });
-  var hero = document.querySelector(".hero");
+  var hero = document.querySelector(".hero, .page-hero");
   var scene = document.querySelector(".team-scene");
   var wide = window.matchMedia("(min-width: 48rem)");
   var tall = window.matchMedia("(min-height: 30rem)");
