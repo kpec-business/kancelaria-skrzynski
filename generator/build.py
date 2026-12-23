@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "61"
+ASSET_V = "62"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -98,6 +98,7 @@ def nav_html():
     items = "".join(f'<li><a href="/{s["slug"]}/">{esc(s["nav"])}</a></li>' for s in SERVICES)
     return (
         '<nav id="nav" class="nav" aria-label="Główna">'
+        '<button type="button" class="nav-close" aria-label="Zamknij menu"></button>'
         '<ul class="nav-list">'
         '<li class="has-sub"><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-uslugi">Usługi</button>'
         '<div class="sub" id="sub-uslugi"><a class="sub-all" href="/uslugi/">Wszystkie usługi</a>'
@@ -118,6 +119,7 @@ def header_html():
         '<span class="brand-text"><span class="brand-top">Kancelaria Adwokacka</span><span class="brand-name">Aleksander Skrzyński</span></span></a>'
         '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav"><span class="burger" aria-hidden="true"><span></span></span><span class="nav-toggle-label">Menu</span></button>'
         f"{nav_html()}"
+        '<div class="nav-backdrop"></div>'
         "</div></header>"
     )
 
@@ -736,7 +738,7 @@ def home_page():
          "Umowę lub inny dokument, którego dotyczy sprawa, razem z aneksami, harmonogram spłat albo zestawienie wpłat, jeśli chodzi o kredyt, oraz pisma od banku, urzędu, sądu lub drugiej strony."),
     ]
     faq_html = '<section class="section section-alt"><div class="wrap faq-wrap">' + faq_section(faq) + "</div></section>"
-    main = hero + services + cases + about + faq_html + form_section(heading=CTA) + offices_section()
+    main = hero + services + about + cases + faq_html + form_section(heading=CTA) + offices_section()
     return {"path": path, "title": "Kancelaria adwokacka Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": [("Strona główna", "/")], "faq": faq, "title_full": "Kancelaria adwokacka Brzeg i Wrocław | Aleksander Skrzyński"}
 
 

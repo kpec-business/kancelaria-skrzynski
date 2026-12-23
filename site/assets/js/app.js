@@ -5,10 +5,22 @@
   var sub = document.querySelector(".has-sub");
   var subBtn = document.querySelector(".sub-toggle");
 
+  var navClose = document.querySelector(".nav-close");
+  var drawer = window.matchMedia("(max-width: 62rem)");
+
   function setNav(open) {
     nav.classList.toggle("open", open);
+    document.documentElement.classList.toggle("nav-lock", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (toggleLabel) toggleLabel.textContent = open ? "Zamknij" : "Menu";
+    document.querySelectorAll("main, footer, .mbar").forEach(function (el) {
+      el.inert = open;
+    });
+  }
+
+  function closeNav() {
+    setNav(false);
+    toggle.focus();
   }
 
   function setSub(open) {
@@ -19,6 +31,16 @@
   if (toggle && nav) {
     toggle.addEventListener("click", function () {
       setNav(!nav.classList.contains("open"));
+      if (nav.classList.contains("open") && navClose) navClose.focus();
+    });
+    if (navClose) navClose.addEventListener("click", closeNav);
+    var backdrop = document.querySelector(".nav-backdrop");
+    if (backdrop) backdrop.addEventListener("click", closeNav);
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setNav(false);
+    });
+    drawer.addEventListener("change", function () {
+      setNav(false);
     });
   }
 

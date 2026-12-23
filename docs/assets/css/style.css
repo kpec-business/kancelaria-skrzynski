@@ -603,3 +603,18 @@ html.fx-one .team-scene .person-img { max-height: min(46vh, 24rem); }
 }
 @media (max-width: 40rem) { .figures { grid-template-columns: 1fr; } }
 .section-dark .boss .btn, .section-dark .boss .btn:hover { color: var(--navy); }
+.nav-close, .nav-backdrop { display: none; }
+@media (max-width: 62rem) {
+  .site-header { z-index: 60; }
+  .nav, .nav.open { display: flex; position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(22rem, 86vw); height: 100vh; height: 100dvh; justify-content: flex-start; flex-wrap: nowrap; overflow-y: auto; overscroll-behavior: contain; padding: var(--s2) var(--s3) var(--s4); border: 0; z-index: 2; }
+  .nav { visibility: hidden; transform: translateX(105%); transition: transform 0.32s var(--ease), visibility 0s linear 0.32s; }
+  .nav.open { visibility: visible; transform: none; transition: transform 0.32s var(--ease); box-shadow: -18px 0 40px rgba(10, 22, 32, 0.2); }
+  .nav > * { flex: none; }
+  .nav-close { display: block; position: relative; align-self: flex-end; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .nav-close::before, .nav-close::after { content: ""; position: absolute; left: 10px; top: 23px; width: 28px; height: 3px; border-radius: 2px; background: var(--navy); transform: rotate(45deg); }
+  .nav-close::after { transform: rotate(-45deg); }
+  .nav-backdrop { display: block; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 1; background: rgba(10, 22, 32, 0.55); opacity: 0; visibility: hidden; transition: opacity 0.32s var(--ease), visibility 0s linear 0.32s; }
+  .nav.open ~ .nav-backdrop { opacity: 1; visibility: visible; transition: opacity 0.32s var(--ease); }
+  html.nav-lock, html.nav-lock body { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .nav, .nav.open, .nav-backdrop { transition: none; } }
