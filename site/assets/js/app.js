@@ -223,23 +223,97 @@
 })();
 
 (function () {
-  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .case, .prepare li, .persons li, .faq .acc, .form-wrap > *, .people li, .prose > section");
-  if (!items.length) return;
-  var io = new IntersectionObserver(function (entries) {
-    var order = 0;
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      entry.target.style.setProperty("--delay", order++ * 0.08 + "s");
-      entry.target.classList.add("in");
-      io.unobserve(entry.target);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var doc = document.documentElement;
+  var groups = [
+    [".svc", "fx-tile"],
+    [".case", "fx-case"],
+    [".persons li", "fx-person"],
+    [".faq .acc", "fx-acc"],
+    ["form.form", "fx-form"],
+    ["main h2", "fx-title"]
+  ];
+  var items = [];
+  groups.forEach(function (group) {
+    document.querySelectorAll(group[0]).forEach(function (el) {
+      if (group[1] === "fx-title" && el.closest("form, .team-scene, .svc, .faq summary")) return;
+      el.classList.add(group[1]);
+      items.push(el);
     });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  items.forEach(function (el) {
-    el.classList.add("reveal");
-    io.observe(el);
   });
-  document.documentElement.classList.add("js");
+  var hero = document.querySelector(".hero");
+  var scene = document.querySelector(".team-scene");
+  var wide = window.matchMedia("(min-width: 62.01rem) and (min-height: 38rem)");
+  var queued = false;
+
+  function clamp(n) {
+    return Math.min(1, Math.max(0, n));
+  }
+
+  function topOf(el) {
+    var y = 0;
+    while (el) {
+      y += el.offsetTop;
+      el = el.offsetParent;
+    }
+    return y;
+  }
+
+  function ease(n) {
+    return 1 - Math.pow(1 - n, 3);
+  }
+
+  function set(el, value) {
+    el.style.setProperty("--p", ease(value).toFixed(4));
+  }
+
+  function update() {
+    queued = false;
+    var y = window.scrollY;
+    var vh = window.innerHeight;
+    var pinned = scene && wide.matches;
+    doc.classList.toggle("fx-pin", !!pinned);
+    if (hero) hero.style.setProperty("--h", clamp(y / hero.offsetHeight).toFixed(4));
+    items.forEach(function (el) {
+      if (pinned && scene.contains(el)) return;
+      var lag = el.offsetLeft / Math.max(1, window.innerWidth) * 0.25;
+      set(el, clamp((y + vh - topOf(el)) / (vh * 0.5) - lag));
+    });
+    if (pinned) {
+      var start = topOf(scene) - vh * 0.5;
+      var t = clamp((y - start) / (scene.offsetHeight - vh * 0.5));
+      scene.querySelectorAll(".persons li").forEach(function (el, i) {
+        set(el, clamp((t - 0.08 - i * 0.22) / 0.22));
+      });
+      set(scene.querySelector(".team-more"), clamp((t - 0.76) / 0.14));
+    }
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  }
+
+  document.querySelectorAll(".svc").forEach(function (tile) {
+    tile.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 22 + "deg");
+      tile.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 22 + "deg");
+    });
+    tile.addEventListener("pointerleave", function () {
+      tile.style.removeProperty("--rx");
+      tile.style.removeProperty("--ry");
+    });
+  });
+
+  doc.classList.add("js", "fx");
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  window.addEventListener("load", queue);
+  document.addEventListener("toggle", queue, true);
+  update();
 })();
 
 (function () {

@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "45"
+ASSET_V = "49"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -25,8 +25,8 @@ FIRM = {
     "regon": "933048272",
     "regon_fmt": "933-04-82-72",
     "wpis": "OPO/ADW/239",
-    "phone": "",
-    "phone_href": "",
+    "phone": "+48 602 487 342",
+    "phone_href": "+48602487342",
     "offices": [
         {
             "key": "brzeg",
@@ -183,8 +183,6 @@ def offices_section(h2="Gdzie nas znajdziesz", interactive=False):
     return (
         '<section class="section section-alt"><div class="wrap">'
         f"<h2>{esc(h2)}</h2>"
-        '<p class="section-intro">Siedziba kancelarii mieści się w Brzegu, a oddział we Wrocławiu. Kontakt e-mailowy: '
-        f'<a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a>.</p>'
         f"{maps_html(interactive)}"
         "</div></section>"
     )
@@ -198,18 +196,19 @@ def form_section(topic="", heading="Napisz do nas", intro=None):
         f'<label class="chip"><input type="radio" name="topic" value="{esc(t)}"{" checked" if t == topic else ""}><span>{esc(t)}</span></label>'
         for t in TOPICS
     )
-    intro = intro or "Trzy krótkie kroki. Odpowiemy na podany adres e-mail lub numer telefonu."
+    phone = (
+        f'<a href="tel:{FIRM["phone_href"]}">{esc(FIRM["phone"])}</a>' if FIRM["phone"] else "<span>+48 000 000 000</span>"
+    )
     return (
         '<section class="section" id="formularz"><div class="wrap form-wrap">'
-        f'<div><h2>{esc(heading)}</h2><p class="section-intro">{esc(intro)}</p>'
-        f'<p class="form-alt">Możesz też napisać bezpośrednio na <a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a>.</p></div>'
+        f'<div><h2>{esc(heading)}</h2></div>'
         '<form class="form" method="post" action="/form.php" novalidate>'
         '<ol class="form-progress" aria-hidden="true"><li>Sprawa</li><li>Opis</li><li>Kontakt</li></ol>'
         '<fieldset class="step"><legend>Czego dotyczy sprawa?</legend>'
         f'<div class="chips">{chips}</div>'
         '<div class="step-nav"><button type="button" class="btn btn-next">Dalej</button></div></fieldset>'
         '<fieldset class="step"><legend>Co się wydarzyło?</legend>'
-        '<div class="field"><label for="f-msg">Opis sprawy</label><textarea id="f-msg" name="message" rows="6" required minlength="10" maxlength="4000" placeholder="Np. kiedy podpisano umowę i co budzi wątpliwości"></textarea></div>'
+        '<div class="field"><label for="f-msg">Opis sprawy</label><textarea id="f-msg" name="message" rows="6" required minlength="10" maxlength="4000"></textarea></div>'
         '<div class="step-nav"><button type="button" class="btn-back">Wstecz</button><button type="button" class="btn btn-next">Dalej</button></div></fieldset>'
         '<fieldset class="step"><legend>Jak się z Tobą skontaktować?</legend>'
         '<div class="field"><label for="f-name">Imię i nazwisko</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>'
@@ -221,6 +220,7 @@ def form_section(topic="", heading="Napisz do nas", intro=None):
         '<div class="field hp" aria-hidden="true"><label for="f-web">Nie wypełniaj tego pola</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
         '<input type="hidden" name="ts" value="">'
         '<p class="form-status" role="status" aria-live="polite"></p>'
+        f'<div class="form-contact"><a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a>{phone}</div>'
         "</form></div></section>"
     )
 
@@ -448,7 +448,6 @@ def hero_head(h1, lead, cta=False):
         '<header class="page-head"><div class="wrap">'
         f"<h1>{esc(h1)}</h1>"
         f'<p class="lead">{esc(lead)}</p>{extra}'
-        f'<p class="meta">Ostatnia aktualizacja: <time datetime="{TODAY}">{TODAY_PL}</time></p>'
         "</div></header>"
     )
 
@@ -589,14 +588,13 @@ def contact_page():
 def home_page():
     path = "/"
     desc = "Kancelaria adwokacka Aleksander Skrzyński: kredyty frankowe i WIBOR, służebność przesyłu, prawo spółek, finanse samorządów. Siedziba w Brzegu, oddział we Wrocławiu."
-    phone_btn = phone_link("btn btn-secondary btn-on-dark")
     hero = (
         '<section class="hero">'
         f'{photo("hero", 1920, 1080, "hero-img", eager=True)}'
         '<div class="wrap hero-main">'
         "<h1>Kancelaria adwokacka w Brzegu i we Wrocławiu</h1>"
         f'<div class="hero-actions"><a class="btn btn-primary" href="#formularz">{CTA}</a>'
-        f'<a class="btn btn-secondary btn-on-dark" href="#uslugi">Zobacz usługi</a>{phone_btn}</div></div>'
+        f'<a class="btn btn-secondary btn-on-dark" href="#uslugi">Zobacz usługi</a></div></div>'
         "</section>"
     )
     rows = "".join(
@@ -617,27 +615,9 @@ def home_page():
     )
     people = "".join(person_card(n, r) for n, r, _, _ in TEAM)
     about = (
-        '<section class="section section-dark"><div class="wrap"><h2>Kto poprowadzi sprawę</h2>'
+        '<section class="section-dark team-scene"><div class="team-pin"><div class="wrap"><h2>Zespół</h2>'
         f'<ul class="persons">{people}</ul>'
-        '<p class="persons-note">Przy analizach finansowych i rachunkowych pracują z nami specjaliści współpracujący. Sprawy frankowe prowadzimy od 2021 roku.</p>'
-        '<p><a href="/o-kancelarii/">Poznaj cały zespół</a></p></div></section>'
-    )
-    prepare = (
-        '<section class="section section-alt"><div class="wrap"><h2>Co przygotować na pierwszą rozmowę</h2>'
-        '<ul class="prepare">'
-        "<li><h3>Umowa</h3><p>Umowa kredytu lub inny dokument, którego dotyczy sprawa, razem z aneksami.</p></li>"
-        "<li><h3>Rozliczenia</h3><p>Harmonogram spłat albo zestawienie wpłat, jeśli sprawa dotyczy kredytu.</p></li>"
-        "<li><h3>Korespondencja</h3><p>Pisma od banku, urzędu, sądu lub drugiej strony.</p></li>"
-        "</ul></div></section>"
-    )
-    process = (
-        '<section class="section"><div class="wrap"><h2>Jak pracujemy</h2>'
-        '<ol class="steps steps-row">'
-        "<li><h3>Konsultacja</h3><p>Poznajemy sprawę i cele.</p></li>"
-        "<li><h3>Analiza</h3><p>Sprawdzamy dokumenty i stan prawny.</p></li>"
-        "<li><h3>Kierunek działań</h3><p>Omawiamy możliwe drogi i skutki.</p></li>"
-        "<li><h3>Prowadzenie sprawy</h3><p>Sąd, mediacja lub negocjacje.</p></li>"
-        "</ol></div></section>"
+        '<p class="team-more"><a class="btn btn-primary" href="/o-kancelarii/">Poznaj cały zespół</a></p></div></div></section>'
     )
     faq = [
         ("W jakich sprawach pomaga kancelaria?",
@@ -649,8 +629,14 @@ def home_page():
         ("Czy kancelaria prowadzi sprawy spoza wymienionych specjalizacji?",
          "Tak, w zakresie zależnym od okoliczności. Gdy nie możemy spełnić oczekiwań klienta, rekomendujemy specjalistę z danej dziedziny."),
     ]
-    faq_html = '<section class="section section-alt"><div class="wrap prose">' + faq_section(faq) + "</div></section>"
-    main = hero + services + cases + about + process + prepare + faq_html + form_section(heading=CTA) + offices_section()
+    faq += [
+        ("Jak pracujemy?",
+         "Najpierw konsultacja, na której poznajemy sprawę i cele. Potem analiza dokumentów i stanu prawnego oraz omówienie możliwych dróg i ich skutków. Na końcu prowadzimy sprawę: w sądzie, w mediacji lub w negocjacjach."),
+        ("Co przygotować na pierwszą rozmowę?",
+         "Umowę lub inny dokument, którego dotyczy sprawa, razem z aneksami, harmonogram spłat albo zestawienie wpłat, jeśli chodzi o kredyt, oraz pisma od banku, urzędu, sądu lub drugiej strony."),
+    ]
+    faq_html = '<section class="section section-alt"><div class="wrap faq-wrap">' + faq_section(faq) + "</div></section>"
+    main = hero + services + cases + about + faq_html + form_section(heading=CTA) + offices_section()
     return {"path": path, "title": "Kancelaria adwokacka Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": [("Strona główna", "/")], "faq": faq, "title_full": "Kancelaria adwokacka Brzeg i Wrocław | Aleksander Skrzyński"}
 
 
