@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "65"
+ASSET_V = "66"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -552,9 +552,8 @@ def build_service(s):
         + f'<div class="section section-alt"><div class="wrap rows">{content_rows(s)}</div></div>'
         + f'<div class="section"><div class="wrap faq-wrap">{faq_section(s["faq"])}</div></div>'
         + '<section class="section section-alt"><div class="wrap"><h2>Powiązane usługi</h2>'
-        + f'<div class="svc-grid">{related}</div><p class="disclaimer">{DISCLAIMER}</p></div></section>'
+        + f'<div class="svc-grid">{related}</div></div></section>'
         + form_section(topic=s["nav"], heading=CTA)
-        + offices_section()
     )
     return {
         "path": path,
@@ -654,19 +653,14 @@ def about_page():
         + "</ul></div></section>"
         + '<section class="section section-dark"><div class="wrap"><h2>Kancelarię prowadzi</h2>'
         + f'<div class="boss">{org_photo(head[0])}<div><h3>{esc(head[0])}</h3><p class="org-role">{esc(head[1])}</p>'
-        + f"<p>Członek Okręgowej Rady Adwokackiej w Opolu, numer wpisu {esc(FIRM['wpis'])}. Kancelaria ma siedzibę w Brzegu i oddział we Wrocławiu.</p>"
+        + f"<p>Wpisany na listę adwokatów Okręgowej Rady Adwokackiej w Opolu, numer {esc(FIRM['wpis'])}.</p>"
         + f'<a class="btn btn-primary" href="#formularz">{CTA}</a></div></div></div></section>'
         + '<section class="section"><div class="wrap"><h2>Prawnicy</h2>' + org_cards(lawyers, "two") + "</div></section>"
         + '<section class="section section-alt"><div class="wrap"><h2>Liczby i podatki</h2>' + org_cards(analysts, "three") + "</div></section>"
         + '<section class="section"><div class="wrap"><h2>Biuro i technologia</h2>' + org_cards(office, "small") + "</div></section>"
         + f'<section class="section section-alt"><div class="wrap"><h2>Nasze sprawy</h2><ul class="points points-links">{links}</ul>'
-        + '<dl class="firm-data">'
-        + f'<div><dt>Nazwa</dt><dd>{esc(FIRM["name"])}</dd></div>'
-        + f'<div><dt>Adres do e-Doręczeń</dt><dd>{esc(FIRM["edor"])}</dd></div>'
-        + f'<div><dt>NIP</dt><dd>{FIRM["nip_fmt"]}</dd></div><div><dt>REGON</dt><dd>{FIRM["regon_fmt"]}</dd></div></dl>'
-        + f'<p class="disclaimer">{DISCLAIMER}</p></div></section>'
+        + "</div></section>"
         + form_section(heading=CTA)
-        + offices_section("Gdzie nas znajdziesz")
     )
     return {"path": path, "title": "O kancelarii Skrzyński: Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": cr, "webtype": "AboutPage"}
 
@@ -738,7 +732,7 @@ def home_page():
          "Umowę lub inny dokument, którego dotyczy sprawa, razem z aneksami, harmonogram spłat albo zestawienie wpłat, jeśli chodzi o kredyt, oraz pisma od banku, urzędu, sądu lub drugiej strony."),
     ]
     faq_html = '<section class="section section-alt"><div class="wrap faq-wrap">' + faq_section(faq) + "</div></section>"
-    main = hero + services + about + cases + faq_html + form_section(heading=CTA) + offices_section()
+    main = hero + services + about + cases + faq_html + form_section(heading=CTA)
     return {"path": path, "title": "Kancelaria adwokacka Brzeg i Wrocław", "desc": desc, "main": main, "crumbs": [("Strona główna", "/")], "faq": faq, "title_full": "Kancelaria adwokacka Brzeg i Wrocław | Aleksander Skrzyński"}
 
 
