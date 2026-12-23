@@ -1,0 +1,243 @@
+(function () {
+  var toggle = document.querySelector(".nav-toggle");
+  var nav = document.getElementById("nav");
+  var toggleLabel = document.querySelector(".nav-toggle-label");
+  var sub = document.querySelector(".has-sub");
+  var subBtn = document.querySelector(".sub-toggle");
+
+  function setNav(open) {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (toggleLabel) toggleLabel.textContent = open ? "Zamknij" : "Menu";
+  }
+
+  function setSub(open) {
+    sub.classList.toggle("open", open);
+    subBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      setNav(!nav.classList.contains("open"));
+    });
+  }
+
+  if (sub && subBtn) {
+    subBtn.addEventListener("click", function () {
+      setSub(!sub.classList.contains("open"));
+    });
+    document.addEventListener("click", function (e) {
+      if (!sub.contains(e.target) && sub.classList.contains("open")) setSub(false);
+    });
+    sub.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !sub.contains(e.relatedTarget) && sub.classList.contains("open")) setSub(false);
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (sub && sub.classList.contains("open")) {
+      setSub(false);
+      subBtn.focus();
+    } else if (toggle && nav && nav.classList.contains("open")) {
+      setNav(false);
+      toggle.focus();
+    }
+  });
+
+  document.querySelectorAll(".js-load-map").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.className = "map";
+      frame.src = btn.getAttribute("data-src");
+      frame.title = btn.getAttribute("data-title");
+      frame.width = 600;
+      frame.height = 280;
+      frame.referrerPolicy = "no-referrer-when-downgrade";
+      btn.closest(".map-ph").replaceWith(frame);
+    });
+  });
+
+  var tools = window.KS_TOOLS || [];
+  var KEY = "ks_consent";
+  var dialog = document.getElementById("consent-dialog");
+  var body = document.getElementById("consent-body");
+  var banner = document.getElementById("consent-banner");
+
+  function readChoice() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveChoice(choice) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(choice));
+    } catch (e) {}
+  }
+
+  function loadTools(choice) {
+    tools.forEach(function (t) {
+      if (choice && choice[t.id] && !document.getElementById("tool-" + t.id)) {
+        var s = document.createElement("script");
+        s.id = "tool-" + t.id;
+        s.src = t.src;
+        s.async = true;
+        document.head.appendChild(s);
+      }
+    });
+  }
+
+  function renderDialog() {
+    if (!body) return;
+    if (!tools.length) {
+      body.innerHTML = "<p>Strona nie używa obecnie cookies analitycznych ani reklamowych. Szczegóły w <a href=\"/polityka-cookies/\">polityce cookies</a>.</p>";
+      return;
+    }
+    var cur = readChoice() || {};
+    var html = "<p>Wybierz, na jakie narzędzia opcjonalne się zgadzasz.</p>";
+    tools.forEach(function (t) {
+      html += "<p><label><input type=\"checkbox\" data-tool=\"" + t.id + "\"" + (cur[t.id] ? " checked" : "") + "> " + t.label + "</label></p>";
+    });
+    html += "<p><button type=\"button\" class=\"btn btn-primary\" id=\"consent-save\">Zapisz wybór</button></p>";
+    body.innerHTML = html;
+    document.getElementById("consent-save").addEventListener("click", function () {
+      var choice = {};
+      body.querySelectorAll("[data-tool]").forEach(function (c) {
+        choice[c.getAttribute("data-tool")] = c.checked;
+      });
+      saveChoice(choice);
+      loadTools(choice);
+      dialog.close();
+    });
+  }
+
+  document.querySelectorAll(".js-open-consent").forEach(function (b) {
+    b.addEventListener("click", function () {
+      renderDialog();
+      if (dialog && dialog.showModal) dialog.showModal();
+    });
+  });
+
+  var existing = readChoice();
+  if (tools.length && !existing && banner) {
+    banner.hidden = false;
+    banner.innerHTML = "<p>Używamy narzędzi opcjonalnych tylko za Twoją zgodą. <a href=\"/polityka-cookies/\">Polityka cookies</a>.</p><div class=\"consent-actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"all\">Akceptuj</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"none\">Odrzuć</button><button type=\"button\" class=\"btn btn-secondary\" data-act=\"set\">Ustawienia</button></div>";
+    banner.addEventListener("click", function (e) {
+      var act = e.target.getAttribute && e.target.getAttribute("data-act");
+      if (!act) return;
+      if (act === "set") {
+        renderDialog();
+        dialog.showModal();
+        return;
+      }
+      var choice = {};
+      tools.forEach(function (t) {
+        choice[t.id] = act === "all";
+      });
+      saveChoice(choice);
+      loadTools(choice);
+      banner.hidden = true;
+    });
+  } else {
+    loadTools(existing);
+  }
+
+  var form = document.querySelector("form.form");
+  if (form) {
+    var ts = form.querySelector("input[name=ts]");
+    if (ts) ts.value = String(Date.now());
+    var status = form.querySelector(".form-status");
+
+    function clearErrors() {
+      form.querySelectorAll(".err").forEach(function (n) {
+        n.remove();
+      });
+      form.querySelectorAll("[aria-invalid]").forEach(function (n) {
+        n.removeAttribute("aria-invalid");
+        n.removeAttribute("aria-describedby");
+      });
+    }
+
+    function fieldError(input, msg) {
+      var id = input.id + "-err";
+      var p = document.createElement("span");
+      p.className = "err";
+      p.id = id;
+      p.textContent = msg;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", id);
+      input.parentNode.appendChild(p);
+    }
+
+    function validate() {
+      clearErrors();
+      var first = null;
+      function bad(el, msg) {
+        fieldError(el, msg);
+        if (!first) first = el;
+      }
+      var name = form.elements.name;
+      var email = form.elements.email;
+      var msg = form.elements.message;
+      var consent = form.elements.consent;
+      if (name.value.trim().length < 2) bad(name, "Podaj imię i nazwisko.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) bad(email, "Podaj poprawny adres e-mail.");
+      if (msg.value.trim().length < 10) bad(msg, "Opisz sprawę w co najmniej 10 znakach.");
+      if (!consent.checked) bad(consent, "Zaznacz zgodę, aby wysłać formularz.");
+      if (first) first.focus();
+      return !first;
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!validate()) return;
+      var btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      status.className = "form-status";
+      status.textContent = "Wysyłanie…";
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) {
+          return r.json().then(function (j) {
+            return { ok: r.ok, j: j };
+          });
+        })
+        .then(function (res) {
+          if (res.ok && res.j.ok) {
+            window.location.href = "/dziekujemy/";
+            return;
+          }
+          status.className = "form-status bad";
+          status.textContent = res.j.error || "Nie udało się wysłać wiadomości. Napisz bezpośrednio na adres e-mail kancelarii.";
+          btn.disabled = false;
+        })
+        .catch(function () {
+          status.className = "form-status bad";
+          status.textContent = "Nie udało się wysłać wiadomości. Napisz bezpośrednio na adres e-mail kancelarii.";
+          btn.disabled = false;
+        });
+    });
+  }
+})();
+
+(function () {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var items = document.querySelectorAll(".svc, .section h2, .about > *, .steps li, .faq .acc, .form-wrap > *, .people li, .prose > section");
+  if (!items.length) return;
+  var io = new IntersectionObserver(function (entries) {
+    var order = 0;
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.style.setProperty("--delay", order++ * 0.08 + "s");
+      entry.target.classList.add("in");
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach(function (el) {
+    el.classList.add("reveal");
+    io.observe(el);
+  });
+  document.documentElement.classList.add("js");
+})();
