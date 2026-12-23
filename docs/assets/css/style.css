@@ -530,3 +530,4 @@ html.fx-one .team-scene .fx-person { transform: perspective(900px) translateZ(ca
 @media (max-width: 26rem) { .mbar .btn { font-size: 0.95rem; } }
 html.fx-pin .team-scene .person-img { height: auto; aspect-ratio: 4 / 5; max-height: min(52vh, 30rem); }
 html.fx-one .team-scene .person-img { max-height: min(46vh, 24rem); }
+@media (hover: hover) and (min-width: 62.01rem) { .sub::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.5rem; } }
