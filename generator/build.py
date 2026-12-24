@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "66"
+ASSET_V = "67"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -719,7 +719,7 @@ def home_page():
         ("W jakich sprawach pomaga kancelaria?",
          "Prowadzimy sprawy kredytobiorców (kredyty frankowe, WIBOR, sankcja kredytu darmowego), właścicieli nieruchomości (służebność przesyłu, obrót nieruchomościami), firm (prawo spółek, umowy o roboty budowlane) i samorządów. Zajmujemy się też błędami w sztuce medycznej i sprawami sądowymi z zakresu prawa cywilnego."),
         ("Gdzie jest kancelaria?",
-         "Siedziba kancelarii mieści się w Brzegu przy ul. Armii Krajowej 14/8, a oddział we Wrocławiu przy ul. Pięknej 23D/19."),
+         "Kancelaria ma siedzibę w Brzegu przy ul. Armii Krajowej 14/8, a oddział we Wrocławiu przy ul. Pięknej 23D/19."),
         ("Jak zacząć współpracę?",
          "Wyślij formularz albo napisz na sekretariat@kancelariaskrzynski.pl. Umówimy rozmowę, przeczytamy dokumenty i ustalimy, czym się zajmiemy."),
         ("Czy kancelaria prowadzi sprawy spoza wymienionych specjalizacji?",
