@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "70"
+ASSET_V = "72"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -130,7 +130,7 @@ def nav_html():
         '<button type="button" class="nav-close" aria-label="Zamknij menu"></button>'
         '<ul class="nav-list">'
         '<li class="has-sub"><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-uslugi">Usługi</button>'
-        '<div class="sub" id="sub-uslugi"><a class="sub-all" href="/uslugi/">Wszystkie usługi</a>'
+        '<div class="sub" id="sub-uslugi">'
         f'<div class="sub-groups">{items}</div></div></li>'
         '<li><a href="/o-kancelarii/">O kancelarii</a></li>'
         '<li><a href="/kontakt/">Kontakt</a></li>'
