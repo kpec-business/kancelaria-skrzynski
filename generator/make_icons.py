@@ -15,14 +15,14 @@ FONT_PATH = FONT_BOLD if os.path.exists(FONT_BOLD) else FONT
 
 
 def monogram(size):
-    img = Image.new("RGB", (size, size), GREEN)
+    big = size * 4
+    img = Image.new("RGB", (big, big), GREEN)
     d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(FONT_PATH, int(size * 0.66))
-    bbox = d.textbbox((0, 0), "S", font=f)
-    w = bbox[2] - bbox[0]
-    h = bbox[3] - bbox[1]
-    d.text(((size - w) / 2 - bbox[0], (size - h) / 2 - bbox[1]), "S", font=f, fill=BRASS)
-    return img
+    u = big / 64
+    width = int(6 * u)
+    d.line([(16 * u, 52 * u), (32 * u, 12 * u), (48 * u, 52 * u)], fill=PAPER, width=width, joint="curve")
+    d.line([(24 * u, 40 * u), (40 * u, 40 * u)], fill=BRASS, width=width)
+    return img.resize((size, size), Image.LANCZOS)
 
 
 for name, size in [("favicon-16.png", 16), ("favicon-32.png", 32), ("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512)]:
@@ -34,7 +34,8 @@ ico.save(os.path.join(ROOT, "site", "favicon.ico"), sizes=[(16, 16), (32, 32), (
 svg = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
     '<rect width="64" height="64" rx="6" fill="#112735"/>'
-    '<text x="32" y="46" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="42" fill="#c8a96a">S</text>'
+    '<path d="M16 52 32 12l16 40" fill="none" stroke="#fafaf8" stroke-width="6"/>'
+    '<path d="M24 40h16" fill="none" stroke="#c8a96a" stroke-width="6"/>'
     "</svg>\n"
 )
 with open(os.path.join(IMG, "favicon.svg"), "w", encoding="utf-8", newline="\n") as fh:

@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "67"
+ASSET_V = "70"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",
@@ -94,15 +94,44 @@ def phone_link(cls="btn btn-secondary"):
     return f'<a class="{cls}" href="tel:{FIRM["phone_href"]}">{esc(FIRM["phone"])}</a>'
 
 
+MENU_GROUPS = [
+    ("Kredyty i banki", ["kredyty-frankowe", "kredyty-w-innych-walutach", "wibor", "polstr", "sankcja-kredytu-darmowego"]),
+    ("Nieruchomości i budowa", ["sluzebnosc-przesylu", "gospodarka-nieruchomosciami", "umowy-o-roboty-budowlane"]),
+    ("Samorząd", ["zadania-zlecone-jst", "wsparcie-finansowe-jst"]),
+    ("Firmy", ["prawo-spolek", "analiza-finansowa-podmiotow"]),
+    ("Spory i odszkodowania", ["sprawy-sadowe", "bledy-medyczne"]),
+]
+
+LOGO = (
+    '<svg class="brand-mark" viewBox="0 0 34 40" width="34" height="40" aria-hidden="true" focusable="false">'
+    '<path d="M3 39 17 3l14 36" fill="none" stroke="#112735" stroke-width="3.6"/>'
+    '<path d="M11 28.5h12" fill="none" stroke="#c8a96a" stroke-width="3.6"/></svg>'
+)
+
+
+def brand_html():
+    return (
+        '<a class="brand" href="/" aria-label="Kancelaria Adwokacka Aleksander Skrzyński, strona główna">'
+        + LOGO
+        + '<span class="brand-text"><span class="brand-top">Kancelaria Adwokacka</span><span class="brand-name">Aleksander Skrzyński</span></span></a>'
+    )
+
+
 def nav_html():
-    items = "".join(f'<li><a href="/{s["slug"]}/">{esc(s["nav"])}</a></li>' for s in SERVICES)
+    assert sorted(x for _, slugs in MENU_GROUPS for x in slugs) == sorted(s["slug"] for s in SERVICES)
+    items = "".join(
+        f'<div class="sub-group"><p class="sub-h">{esc(title)}</p><ul class="sub-list">'
+        + "".join(f'<li><a href="/{slug}/">{esc(SVC[slug]["nav"])}</a></li>' for slug in slugs)
+        + "</ul></div>"
+        for title, slugs in MENU_GROUPS
+    )
     return (
         '<nav id="nav" class="nav" aria-label="Główna">'
         '<button type="button" class="nav-close" aria-label="Zamknij menu"></button>'
         '<ul class="nav-list">'
         '<li class="has-sub"><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-uslugi">Usługi</button>'
         '<div class="sub" id="sub-uslugi"><a class="sub-all" href="/uslugi/">Wszystkie usługi</a>'
-        f'<ul class="sub-list">{items}</ul></div></li>'
+        f'<div class="sub-groups">{items}</div></div></li>'
         '<li><a href="/o-kancelarii/">O kancelarii</a></li>'
         '<li><a href="/kontakt/">Kontakt</a></li>'
         "</ul>"
@@ -115,8 +144,8 @@ def header_html():
     return (
         '<a class="skip-link" href="#main">Przejdź do treści</a>'
         '<header class="site-header"><div class="wrap bar">'
-        '<a class="brand" href="/" aria-label="Kancelaria Adwokacka Aleksander Skrzyński, strona główna">'
-        '<span class="brand-text"><span class="brand-top">Kancelaria Adwokacka</span><span class="brand-name">Aleksander Skrzyński</span></span></a>'
+        + brand_html()
+        +
         '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav"><span class="burger" aria-hidden="true"><span></span></span><span class="nav-toggle-label">Menu</span></button>'
         f"{nav_html()}"
         '<div class="nav-backdrop"></div>'
@@ -125,33 +154,31 @@ def header_html():
 
 
 def footer_html():
-    svc = "".join(f'<li><a href="/{s["slug"]}/">{esc(s["nav"])}</a></li>' for s in SERVICES)
+    svc = "".join(f'<li><a href="/{slug}/">{esc(SVC[slug]["nav"])}</a></li>' for _, slugs in MENU_GROUPS for slug in slugs)
     off = "".join(
-        f'<li><span class="f-label">{esc(o["label"])}</span><br>{office_address_html(o)}</li>' for o in FIRM["offices"]
+        f'<div><p class="f-title">{esc(o["label"])}</p><p>{office_address_html(o)}</p></div>' for o in FIRM["offices"]
     )
-    phone = f'<li><a href="tel:{FIRM["phone_href"]}">{esc(FIRM["phone"])}</a></li>' if FIRM["phone"] else ""
+    phone = f'<a href="tel:{FIRM["phone_href"]}">{esc(FIRM["phone"])}</a>' if FIRM["phone"] else ""
     return (
-        '<footer class="site-footer"><div class="wrap">'
-        '<div class="f-grid">'
-        f'<div><p class="f-title">{esc(FIRM["name"])}</p>'
-        f'<p>Wpis na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w\u00a0Opolu, nr\u00a0{esc(FIRM["wpis"])}.</p>'
-        f'<ul class="f-list">{off}{phone}<li><a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a></li>'
-        f'<li>Adres do e-Doręczeń: {esc(FIRM["edor"])}</li>'
-        f'<li>NIP {FIRM["nip_fmt"]}, REGON {FIRM["regon_fmt"]}</li></ul></div>'
-        f'<div><p class="f-title">Usługi</p><ul class="f-list f-links">{svc}</ul></div>'
-        '<div><p class="f-title">Kancelaria</p><ul class="f-list f-links">'
-        '<li><a href="/o-kancelarii/">O kancelarii i zespół</a></li>'
+        '<footer class="site-footer"><div class="f-main"><div class="wrap">'
+        f'<div class="f-top">{brand_html()}<div class="f-contact">{phone}<a href="mailto:{FIRM["email"]}">{FIRM["email"]}</a></div></div>'
+        f'<div class="f-cols">{off}'
+        f'<div><p class="f-title">Dane do faktury</p><p>{esc(FIRM["name"])}<br>NIP {FIRM["nip_fmt"]}<br>REGON {FIRM["regon_fmt"]}</p></div>'
+        f'<div><p class="f-title">e-Doręczenia</p><p class="f-break">{esc(FIRM["edor"])}</p></div></div>'
+        f'<div class="f-services"><p class="f-title">Usługi</p><ul class="f-list f-links">{svc}</ul></div>'
+        '</div></div>'
+        '<div class="f-bar"><div class="wrap">'
+        '<ul class="f-nav f-links">'
+        '<li><a href="/o-kancelarii/">O kancelarii</a></li>'
         '<li><a href="/kontakt/">Kontakt</a></li>'
-        '<li><a href="/mapa-strony/">Mapa strony</a></li></ul>'
-        '<p class="f-title f-gap">Dokumenty</p><ul class="f-list f-links">'
+        '<li><a href="/mapa-strony/">Mapa strony</a></li>'
         '<li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>'
         '<li><a href="/polityka-cookies/">Polityka cookies</a></li>'
         '<li><a href="/deklaracja-dostepnosci/">Deklaracja dostępności</a></li>'
-        '<li><button type="button" class="link-btn js-open-consent">Ustawienia cookies</button></li></ul></div>'
-        "</div>"
-        f'<p class="f-note">{DISCLAIMER}</p>'
+        '<li><button type="button" class="link-btn js-open-consent">Ustawienia cookies</button></li></ul>'
+        f'<p class="f-note">Wpis na listę adwokatów prowadzoną przez Okręgową Radę Adwokacką w\u00a0Opolu, nr\u00a0{esc(FIRM["wpis"])}. {DISCLAIMER}</p>'
         f'<p class="f-copy">\u00a9 2026 {esc(FIRM["name"])}</p>'
-        "</div></footer>"
+        "</div></div></footer>"
         '<dialog id="consent-dialog" class="consent" aria-labelledby="consent-title"><form method="dialog">'
         '<h2 id="consent-title">Ustawienia cookies</h2><div id="consent-body"></div>'
         '<div class="consent-actions"><button class="btn btn-secondary" value="close">Zamknij</button></div></form></dialog>'

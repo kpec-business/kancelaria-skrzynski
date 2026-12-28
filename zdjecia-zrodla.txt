@@ -1,5 +1,5 @@
 Tymczasowe zdjęcia z Pexels (https://www.pexels.com/license/), do zastąpienia własnymi
-hero.jpg https://www.pexels.com/photo/37726708/
+hero.jpg https://www.pexels.com/photo/13805962/
 zespol.jpg https://www.pexels.com/photo/9300765/
 uslugi/zadania-zlecone-jst.jpg https://www.pexels.com/photo/31283302/
 uslugi/wsparcie-finansowe-jst.jpg https://www.pexels.com/photo/7054399/
