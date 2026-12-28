@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "site")
 BASE = "https://kancelariaskrzynski.pl"
 TODAY = "2026-12-19"
 TODAY_PL = "19.12.2026"
-ASSET_V = "73"
+ASSET_V = "75"
 
 FIRM = {
     "name": "Kancelaria Adwokacka Adwokat Aleksander Skrzyński",

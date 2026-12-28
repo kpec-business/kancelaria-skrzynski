@@ -657,3 +657,13 @@ html.fx-one .team-scene .person-img { max-height: min(46vh, 24rem); }
   .nav { transform: translateY(-105%); }
   .nav.open { transform: none; box-shadow: 0 18px 40px rgba(10, 22, 32, 0.2); }
 }
+main h2::after { content: ""; display: block; width: 4rem; height: 4px; margin-top: 0.6rem; background: var(--gold); }
+main .legal h2::after { content: none; }
+.team-scene h2::after, #formularz h2::after { margin-left: auto; margin-right: auto; }
+@media (max-width: 62rem) {
+  html.fx-pin .team-pin { align-items: safe center; }
+  html.fx-pin .team-scene .person-img, html.fx-one .team-scene .person-img { max-height: max(6rem, calc(100vh - 26rem)); max-height: max(6rem, calc(100svh - 26rem)); }
+}
+@media (max-width: 62rem) {
+  html.fx-pin.fx-one .team-scene .person-img { display: block; width: auto; max-width: 100%; height: clamp(8rem, calc(100vh - 23rem), 24rem); height: clamp(8rem, calc(100svh - 23rem), 24rem); max-height: none; aspect-ratio: 4 / 5; margin-left: auto; margin-right: auto; }
+}
