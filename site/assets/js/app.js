@@ -270,8 +270,8 @@
   var groups = [
     [".svc", "fx-tile"],
     [".case", "fx-case"],
-    [".points li, .steps-row li, .wide, .org-card, .figures li, .boss", "fx-tile"],
-    [".persons li", "fx-person"],
+    [".points li, .steps-row li, .wide, .figures li", "fx-tile"],
+    [".persons li, .org-card, .boss", "fx-person"],
     [".faq .acc", "fx-acc"],
     ["form.form", "fx-form"],
     ["main h2", "fx-title"]
@@ -331,13 +331,11 @@
       var people = scene.querySelectorAll(".persons li");
       people.forEach(function (el, i) {
         if (!single) {
-          el.style.removeProperty("--d");
           set(el, clamp((t - 0.08 - i * 0.22) / 0.22));
           return;
         }
         var enter = clamp((t - 0.04 - i * 0.26) / 0.12);
         var leave = i < people.length - 1 ? clamp((t - 0.26 - i * 0.26) / 0.07) : 0;
-        el.style.setProperty("--d", leave > 0 ? "1" : "-1");
         set(el, enter * (1 - leave));
       });
       set(scene.querySelector(".team-more"), clamp((t - 0.76) / 0.14));

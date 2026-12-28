@@ -269,7 +269,7 @@ li { margin-bottom: 0.4rem; }
 
 .svc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s3); }
 .svc { position: relative; flex: 0 0 calc((100% - 2 * var(--s2)) / 3); display: block; overflow: hidden; aspect-ratio: 16 / 10; background: var(--navy); color: #fff; text-decoration: none; }
-.svc-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.svc-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.2) contrast(0.9); }
 .svc::after { content: ""; position: absolute; inset: 0; background-color: rgba(10, 22, 32, 0.66); transition: background-color 0.2s var(--ease); }
 .svc:hover { color: #fff; }
 .svc:hover::after { background-color: rgba(10, 22, 32, 0.52); }
@@ -463,7 +463,7 @@ html.fx .fx-case .case-img { transform: perspective(1100px) translateX(calc((1 -
 html.fx .fx-case > div { transform: perspective(1100px) translateX(calc((1 - var(--p, 0)) * 45%)) rotateY(calc((1 - var(--p, 0)) * -55deg)); }
 html.fx .fx-case:nth-of-type(even) .case-img { transform: perspective(1100px) translateX(calc((1 - var(--p, 0)) * 45%)) rotateY(calc((1 - var(--p, 0)) * -75deg)) scale(calc(0.6 + var(--p, 0) * 0.4)); }
 html.fx .fx-case:nth-of-type(even) > div { transform: perspective(1100px) translateX(calc((1 - var(--p, 0)) * -45%)) rotateY(calc((1 - var(--p, 0)) * 55deg)); }
-html.fx .fx-person { opacity: var(--p, 0); transform: perspective(1200px) translate3d(0, calc((1 - var(--p, 0)) * 14rem), calc((1 - var(--p, 0)) * -600px)) rotateY(calc((1 - var(--p, 0)) * -180deg)); }
+html.fx .fx-person { opacity: var(--p, 0); }
 html.fx .fx-acc { opacity: var(--p, 0); transform: perspective(800px) translateZ(calc((1 - var(--p, 0)) * -250px)) rotateX(calc((1 - var(--p, 0)) * -85deg)); transform-origin: 50% 0; }
 html.fx .fx-form { opacity: var(--p, 0); transform: perspective(1400px) translateY(calc((1 - var(--p, 0)) * 7rem)) rotateX(calc((1 - var(--p, 0)) * 40deg)) scale(calc(0.8 + var(--p, 0) * 0.2)); transform-origin: 50% 100%; }
 html.fx .fx-form:focus-within { opacity: 1; transform: none; }
@@ -505,7 +505,6 @@ html.fx-pin .team-more:focus-within { opacity: 1; transform: none; }
 html.fx-one .team-scene .persons { grid-template-columns: 1fr; width: 100%; max-width: 19rem; }
 html.fx-one .team-scene .persons li { grid-area: 1 / 1; }
 html.fx-one .team-scene .person-img { height: min(46vh, 24rem); }
-html.fx-one .team-scene .fx-person { transform: perspective(900px) translateZ(calc((1 - var(--p, 0)) * -300px)) rotateY(calc((1 - var(--p, 0)) * var(--d, -1) * -100deg)); }
 @media (max-width: 62rem) { html.fx-pin .team-pin { height: calc(100vh - 10rem); height: calc(100svh - 10rem); } }
 
 .mbar .btn { min-width: 0; padding-left: 0.5rem; padding-right: 0.5rem; white-space: nowrap; }
